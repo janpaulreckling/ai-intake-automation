@@ -1,0 +1,13 @@
+INVOICE
+Vendor: Initech Office Supplies
+Invoice No: INV-5005
+Invoice Date: 2026-11-08
+PO Number: PO-5005
+Currency: USD
+
+ITEMS (SKU | Description | Qty | Unit Price | Line Total)
+PEN-BLU | Ballpoint pen blue | 500 | $0.80 | $400.00
+
+Subtotal: $400.00
+Tax (8.0%): $40.00
+Total Due: $440.00

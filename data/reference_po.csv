@@ -1,0 +1,8 @@
+po_number,vendor,sku,description,ordered_qty,unit_price,received_qty,currency
+PO-5001,Acme Industrial Supply,BLT-100,Hex bolt M8,100,0.45,100,USD
+PO-5001,Acme Industrial Supply,WSH-200,Flat washer M8,200,0.10,200,USD
+PO-5002,Northwind Packaging,BOX-310,Shipping carton 12x12,50,12.00,50,USD
+PO-5003,Globex Electronics,CAB-USB,USB-C cable 1m,40,8.50,40,USD
+PO-5004,Acme Industrial Supply,PAL-400,Wooden pallet,30,22.00,20,USD
+PO-5005,Initech Office Supplies,PEN-BLU,Ballpoint pen blue,500,0.80,500,USD
+PO-5006,Globex Electronics,MON-24,24in monitor,10,150.00,10,USD

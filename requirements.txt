@@ -1,0 +1,3 @@
+pydantic>=2.5
+anthropic>=0.40   # only imported for live (non --mock) extraction
+pytest>=8.0

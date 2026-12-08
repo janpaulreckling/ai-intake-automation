@@ -1,0 +1,13 @@
+INVOICE
+Vendor: Globex Electronics
+Invoice No: INV-3006
+Invoice Date: 2026-11-05
+PO Number: PO-5006
+Currency: USD
+
+ITEMS (SKU | Description | Qty | Unit Price | Line Total)
+MON-24 | 24in monitor | 10 | $152.00 | $1520.00
+
+Subtotal: $1520.00
+Tax (8.0%): $121.60
+Total Due: $1641.60

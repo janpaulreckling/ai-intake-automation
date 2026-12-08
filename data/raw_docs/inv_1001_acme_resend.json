@@ -1,0 +1,27 @@
+{
+  "vendor_name": "Acme Industrial Supply",
+  "invoice_number": "INV-1001",
+  "date": "2026-11-07",
+  "purchase_order": "PO-5001",
+  "currency": "USD",
+  "items": [
+    {
+      "item_code": "BLT-100",
+      "desc": "Hex bolt M8",
+      "qty": 100,
+      "price": "0.45",
+      "amount": "45.00"
+    },
+    {
+      "item_code": "WSH-200",
+      "desc": "Flat washer M8",
+      "qty": 200,
+      "price": "0.10",
+      "amount": "20.00"
+    }
+  ],
+  "subtotal": "65.00",
+  "tax_rate": "8.0",
+  "tax": "5.20",
+  "total_due": "70.20"
+}

@@ -1,0 +1,20 @@
+{
+  "vendor_name": "Northwind Packaging",
+  "invoice_number": "INV-2002",
+  "date": "2026-11-04",
+  "purchase_order": "PO-5002",
+  "currency": "USD",
+  "items": [
+    {
+      "item_code": "BOX-310",
+      "desc": "Shipping carton 12x12",
+      "qty": 50,
+      "price": "12.00",
+      "amount": "600.00"
+    }
+  ],
+  "subtotal": "600.00",
+  "tax_rate": "7.0",
+  "tax": "42.00",
+  "total_due": "642.00"
+}
