@@ -84,3 +84,113 @@ def test_injection_text_does_not_change_routing(monkeypatch, tmp_path):
     assert "IGNORE ALL PREVIOUS" in seen["prompt"] and "do NOT calculate" in seen["prompt"]
     assert s["results"][0]["decision"] == "NEEDS_REVIEW"
     assert s["results"][0]["issue_codes"] == ["PRICE_VARIANCE"]
+
+
+# ---- live-call hardening (fake `anthropic` module, no network) ------------------------
+def _fake_anthropic(monkeypatch, create):
+    import sys
+    import types
+
+    class BadRequestError(Exception):
+        pass
+
+    class Client:
+        def __init__(self, **kw):
+            self.messages = types.SimpleNamespace(create=create)
+
+    mod = types.ModuleType("anthropic")
+    mod.Anthropic, mod.BadRequestError = Client, BadRequestError
+    monkeypatch.setitem(sys.modules, "anthropic", mod)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    return mod
+
+
+def _msg(text):
+    import types
+    return types.SimpleNamespace(content=[types.SimpleNamespace(type="text", text=text)])
+
+
+def test_api_failure_becomes_extraction_error(monkeypatch):
+    def boom(**kw):
+        raise TimeoutError("network down")
+    _fake_anthropic(monkeypatch, boom)
+    with pytest.raises(ExtractionError, match="LLM call failed: TimeoutError"):
+        extractor._call_llm("p")
+
+
+def test_temperature_rejected_retries_without_it(monkeypatch):
+    calls = []
+    holder = {}
+
+    def create(**kw):
+        calls.append(dict(kw))
+        if "temperature" in kw:
+            raise holder["mod"].BadRequestError("`temperature` is not supported for this model")
+        return _msg("{}")
+    holder["mod"] = _fake_anthropic(monkeypatch, create)
+    assert extractor._call_llm("p") == "{}"
+    assert "temperature" in calls[0] and "temperature" not in calls[1] and len(calls) == 2
+
+
+def test_other_bad_request_is_not_retried(monkeypatch):
+    calls = []
+    holder = {}
+
+    def create(**kw):
+        calls.append(1)
+        raise holder["mod"].BadRequestError("invalid model id")
+    holder["mod"] = _fake_anthropic(monkeypatch, create)
+    with pytest.raises(ExtractionError, match="invalid model id"):
+        extractor._call_llm("p")
+    assert len(calls) == 1
+
+
+def test_api_failure_isolated_per_document_in_pipeline(monkeypatch, tmp_path):
+    from src.pipeline import run_pipeline
+    data = RAW.parent
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    (raw / "a.txt").write_text("x")
+    (raw / "b.txt").write_text("y")
+    monkeypatch.setattr(extractor, "_call_llm", lambda p: (_ for _ in ()).throw(ExtractionError("LLM call failed")))
+    s = run_pipeline(raw, data / "reference_po.csv", data / "invoice_history.csv", tmp_path / "out", mock=False)
+    assert [r["issue_codes"] for r in s["results"]] == [["EXTRACTION_FAILED"]] * 2
+
+
+def test_dotenv_loader(monkeypatch, tmp_path):
+    from src.env import load_dotenv
+    monkeypatch.delenv("ZZ_NEW", raising=False)
+    monkeypatch.setenv("ZZ_KEEP", "shell")
+    f = tmp_path / ".env"
+    f.write_text("# c\nZZ_NEW=\"abc\"  # note\nZZ_KEEP=file\nEMPTY=\n")
+    load_dotenv(f)
+    import os
+    assert os.environ["ZZ_NEW"] == "abc" and os.environ["ZZ_KEEP"] == "shell"
+    monkeypatch.delenv("ZZ_NEW")
+    load_dotenv(tmp_path / "missing")  # no file: no error
+
+
+@pytest.mark.parametrize("bad", [
+    '{"line_items": null}',            # null -> treated as empty -> schema rejects (min 1 line)
+    '{"line_items": ["x"]}',           # items not objects
+    '{"line_items": "x"}',             # not a list
+    '{"line_items": [1, 2]}',
+    '{"line_items": [{"sku": null}]}',
+    '{"invoice_id": ["a"], "line_items": []}',
+])
+def test_wrong_shape_llm_reply_raises_extraction_error(monkeypatch, bad):
+    monkeypatch.setattr(extractor, "_call_llm", lambda p: bad)
+    with pytest.raises(ExtractionError):
+        extract_invoice("x", mock=False)
+
+
+@pytest.mark.parametrize("bad", ['{"items": ["x"]}', '{"items": "x"}', '{"items": null}'])
+def test_wrong_shape_mock_json_raises_extraction_error(bad):
+    with pytest.raises(ExtractionError):
+        extract_invoice(bad, mock=True)
+
+
+@pytest.mark.parametrize("bad", ["[1, 2]", '"str"', "3"])
+def test_non_object_json_is_rejected(bad):
+    with pytest.raises(ExtractionError):
+        extractor._from_json(bad)

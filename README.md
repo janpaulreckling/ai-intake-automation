@@ -49,7 +49,12 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m pytest                 # 30 tests, offline
 ```
 
-Live extraction: copy `.env.example`, set `ANTHROPIC_API_KEY`, run without `--mock`.
+Live extraction: copy `.env.example` to `.env` (git-ignored, loaded by the CLI) or `export`
+`ANTHROPIC_API_KEY`, then run without `--mock`. API/network failures are isolated per document
+(routed as `EXTRACTION_FAILED`); `temperature=0` is retried without if a model rejects it.
+
+**Data privacy:** in live mode the full invoice text is sent to the Anthropic API. Use `--mock`
+or redact sensitive documents first. The sample data is synthetic.
 
 Outputs in `output/` (git-ignored): `approved/*.json` (ERP payloads), `exceptions/*.md|json`
 (tickets), `audit_log.jsonl` (source SHA-256, decision, codes per document), `summary.json`.
@@ -90,3 +95,7 @@ data/invoice_history.csv paid invoices       src/router.py      ERP payloads + t
 src/generate_data.py  sample generator       src/pipeline.py    orchestration + audit log
 tests/                pytest suite           src/main.py        CLI
 ```
+
+## License
+
+MIT, see `LICENSE`.

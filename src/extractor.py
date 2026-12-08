@@ -44,7 +44,11 @@ def _from_json(text: str) -> Dict[str, Any]:
         d = json.loads(text)
     except json.JSONDecodeError as exc:
         raise ExtractionError(f"invalid JSON: {exc}") from exc
+    if not isinstance(d, dict):
+        raise ExtractionError("JSON document is not an object")
     items = _first(d, "line_items", "items") or []
+    if not isinstance(items, list) or not all(isinstance(i, dict) for i in items):
+        raise ExtractionError("line_items must be a list of objects")
     return {
         "invoice_id": _first(d, "invoice_id", "invoice_number", "invoice_no"),
         "vendor": _first(d, "vendor", "vendor_name", "supplier"),
@@ -122,18 +126,30 @@ Invoice text:
 
 
 def _call_llm(prompt: str) -> str:  # isolated so tests can stub it
+    """One API call. Any API/network failure becomes ExtractionError so one bad document
+    is routed to review instead of aborting the whole batch."""
     if not os.environ.get("ANTHROPIC_API_KEY"):
         raise ExtractionError("ANTHROPIC_API_KEY not set (use --mock for offline mode)")
     import anthropic  # lazy: not needed in mock mode
 
-    client = anthropic.Anthropic()
-    msg = client.messages.create(
-        model=os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5"),
-        max_tokens=2000,
-        temperature=0,
-        messages=[{"role": "user", "content": prompt}],
-    )
-    return "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
+    try:
+        client = anthropic.Anthropic(timeout=60.0, max_retries=2)
+        kwargs = dict(
+            model=os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5"),
+            max_tokens=2000,
+            messages=[{"role": "user", "content": prompt}],
+        )
+        try:
+            msg = client.messages.create(temperature=0, **kwargs)
+        except anthropic.BadRequestError as exc:
+            if "temperature" not in str(exc).lower():
+                raise
+            msg = client.messages.create(**kwargs)  # model rejects the parameter: retry without it
+        return "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
+    except ExtractionError:
+        raise
+    except Exception as exc:  # noqa: BLE001 - deliberate: isolate per-document failures
+        raise ExtractionError(f"LLM call failed: {type(exc).__name__}: {exc}") from exc
 
 
 def _from_llm(text: str) -> Dict[str, Any]:
@@ -155,6 +171,14 @@ def extract_invoice(text: str, mock: bool = True) -> Invoice:
         raw = _from_json(text) if text.lstrip().startswith("{") else _from_text(text)
     else:
         raw = _from_llm(text)
+    if not isinstance(raw, dict):
+        raise ExtractionError("extraction result is not a JSON object")
+    raw_items = raw.get("line_items")
+    if raw_items is None:
+        raw_items = []
+    if not isinstance(raw_items, list) or not all(isinstance(i, dict) for i in raw_items):
+        raise ExtractionError("line_items must be a list of objects")
+    raw = {**raw, "line_items": raw_items}
     try:
         items: List[LineItem] = [
             LineItem(**{k: (_num(v) if k in ("quantity", "unit_price", "line_total") else v)
@@ -176,3 +200,5 @@ def extract_invoice(text: str, mock: bool = True) -> Invoice:
     except ValidationError as exc:
         fields = sorted({".".join(str(p) for p in e["loc"]) for e in exc.errors()})
         raise ExtractionError(f"schema validation failed: {', '.join(fields)}") from exc
+    except (TypeError, AttributeError, KeyError) as exc:  # wrong-shaped values inside valid JSON
+        raise ExtractionError(f"unexpected structure: {type(exc).__name__}: {exc}") from exc

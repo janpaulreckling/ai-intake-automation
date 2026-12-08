@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+from .env import load_dotenv
 from .pipeline import run_pipeline
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,6 +18,7 @@ def main() -> int:
     ap.add_argument("--history", type=Path, default=ROOT / "data" / "invoice_history.csv")
     ap.add_argument("--output", type=Path, default=ROOT / "output")
     a = ap.parse_args()
+    load_dotenv(ROOT / ".env")  # only the CLI reads .env; library code uses os.environ
 
     s = run_pipeline(a.input, a.po, a.history, a.output, mock=a.mock)
     print(f"{'FILE':32} {'INVOICE':10} {'DECISION':14} CODES")
