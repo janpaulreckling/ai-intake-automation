@@ -7,10 +7,12 @@ Two interchangeable backends behind one function:
 """
 from __future__ import annotations
 
+import csv
 import json
 import os
 import re
 from decimal import Decimal, InvalidOperation
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from pydantic import ValidationError
@@ -28,43 +30,74 @@ _PLAIN_NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
 _GROUPED_COMMA = re.compile(r"-?\d{1,3}(?:,\d{3})+")       # en thousands: 1,200 / 1,200,000
 _GROUPED_DOT = re.compile(r"-?\d{1,3}(?:\.\d{3})+")        # de thousands: 1.200 / 1.200.000
 _DECIMAL_COMMA = re.compile(r"-?\d+,\d{1,2}")              # de decimal: 2,5 / 1200,50
+_SINGLE_SEP_3DIGITS = re.compile(r"-?\d+[.,]\d{3}")        # 1.200 / 1,200: meaning depends on locale
+_DE_NUMBER = re.compile(r"-?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?")
+_EN_INT_GROUPS = re.compile(r"-?\d{1,3}(?:,\d{3})*")
+
+VENDOR_LOCALES_PATH = Path(__file__).resolve().parent.parent / "data" / "vendor_locales.csv"
+_LOCALES = {"en", "de"}
 
 
-def _normalize_numeric_string(s: str) -> str:
-    """Turn a cleaned string into a plain '-?digits[.digits]' form, or raise.
+def _vendor_locale(vendor: Any) -> Optional[str]:
+    """Number format ('en' or 'de') configured for a vendor, or None if the vendor is not listed."""
+    if not isinstance(vendor, str) or not VENDOR_LOCALES_PATH.exists():
+        return None
+    key = vendor.strip().lower()
+    with VENDOR_LOCALES_PATH.open(newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            if row["vendor"].strip().lower() == key:
+                fmt = row["number_format"].strip().lower()
+                if fmt not in _LOCALES:
+                    raise ValueError(f"vendor_locales.csv: unknown number_format {fmt!r} for {vendor!r}")
+                return fmt
+    return None
 
-    Handles en ("1,200.50") and de ("1.200,50") formats. Ambiguity is resolved as follows:
-    a comma followed by exactly three digits is a thousands separator, a comma followed by
-    one or two digits is a decimal comma, and anything else is rejected rather than guessed."""
-    if "," in s and "." in s:
-        # Both present: the one that appears last is the decimal point, the other is grouping.
-        if s.rfind(",") > s.rfind("."):
-            s = s.replace(".", "").replace(",", ".")
-        else:
-            s = s.replace(",", "")
-    elif "," in s:
-        if _GROUPED_COMMA.fullmatch(s):
-            s = s.replace(",", "")
-        elif _DECIMAL_COMMA.fullmatch(s):
-            s = s.replace(",", ".")
-        else:
-            raise ExtractionError(f"ambiguous separators: {s!r}")
-    elif s.count(".") > 1:
-        if not _GROUPED_DOT.fullmatch(s):
-            raise ExtractionError(f"ambiguous separators: {s!r}")
-        s = s.replace(".", "")  # de thousands: 1.200.000
+
+def _normalize_numeric_string(s: str, locale: Optional[str] = None) -> str:
+    """Turn a cleaned string into a plain '-?digits[.digits]' form, or raise ExtractionError.
+
+    locale='en': '.' is the decimal point; ',' may only group thousands (1,200.50).
+    locale='de': ',' is the decimal comma; '.' may only group thousands (1.200,50).
+    locale=None (vendor unknown): only unambiguous forms are accepted. A single separator followed
+    by exactly three digits (1.200, 1,200) could mean either thousands or decimals, so it is rejected."""
+    if locale == "en":
+        if "," in s and not _EN_INT_GROUPS.fullmatch(s.split(".")[0]):
+            raise ExtractionError(f"comma is not a thousands separator for en format: {s!r}")
+        s = s.replace(",", "")
+    elif locale == "de":
+        if not _DE_NUMBER.fullmatch(s):
+            raise ExtractionError(f"not a de-format number: {s!r}")
+        s = s.replace(".", "").replace(",", ".")
+    else:
+        if _SINGLE_SEP_3DIGITS.fullmatch(s):
+            raise ExtractionError(f"ambiguous: {s!r} (vendor number format unknown)")
+        if "," in s and "." in s:
+            # Both present: the one that appears last is the decimal point, the other is grouping.
+            if s.rfind(",") > s.rfind("."):
+                s = s.replace(".", "").replace(",", ".")
+            else:
+                s = s.replace(",", "")
+        elif "," in s:
+            if _DECIMAL_COMMA.fullmatch(s):
+                s = s.replace(",", ".")
+            else:
+                raise ExtractionError(f"ambiguous separators: {s!r}")
+        elif s.count(".") > 1:
+            if not _GROUPED_DOT.fullmatch(s):
+                raise ExtractionError(f"ambiguous separators: {s!r}")
+            s = s.replace(".", "")  # de thousands: 1.200.000
     if not _PLAIN_NUMBER.fullmatch(s):
         raise ExtractionError(f"not a number: {s!r}")
     return s
 
 
-def _num(raw: Any) -> Decimal:
+def _num(raw: Any, locale: Optional[str] = None) -> Decimal:
     """Parse a monetary/quantity value. Only str, int, float and Decimal are accepted; dicts,
     lists, bools and None are rejected instead of being stringified into a number."""
     if isinstance(raw, bool) or not isinstance(raw, (str, int, float, Decimal)):
         raise ExtractionError(f"not a number: {type(raw).__name__}")
     if isinstance(raw, str):
-        return Decimal(_normalize_numeric_string(_NOISE.sub("", raw)))
+        return Decimal(_normalize_numeric_string(_NOISE.sub("", raw), locale))
     try:
         value = Decimal(str(raw))
     except InvalidOperation as exc:
@@ -225,9 +258,10 @@ def extract_invoice(text: str, mock: bool = True) -> Invoice:
     if not isinstance(raw_items, list) or not all(isinstance(i, dict) for i in raw_items):
         raise ExtractionError("line_items must be a list of objects")
     raw = {**raw, "line_items": raw_items}
+    locale = _vendor_locale(raw.get("vendor"))
     try:
         items: List[LineItem] = [
-            LineItem(**{k: (_num(v) if k in ("quantity", "unit_price", "line_total") else v)
+            LineItem(**{k: (_num(v, locale) if k in ("quantity", "unit_price", "line_total") else v)
                         for k, v in i.items()})
             for i in raw.get("line_items", [])
         ]
@@ -238,10 +272,10 @@ def extract_invoice(text: str, mock: bool = True) -> Invoice:
             invoice_date=raw.get("invoice_date"),
             currency=raw.get("currency"),
             line_items=items,
-            subtotal=_num(raw["subtotal"]) if raw.get("subtotal") is not None else None,
-            tax_rate=_num(raw["tax_rate"]) if raw.get("tax_rate") not in (None, "") else None,
-            tax_amount=_num(raw["tax_amount"]) if raw.get("tax_amount") is not None else None,
-            total=_num(raw["total"]) if raw.get("total") is not None else None,
+            subtotal=_num(raw["subtotal"], locale) if raw.get("subtotal") is not None else None,
+            tax_rate=_num(raw["tax_rate"], locale) if raw.get("tax_rate") not in (None, "") else None,
+            tax_amount=_num(raw["tax_amount"], locale) if raw.get("tax_amount") is not None else None,
+            total=_num(raw["total"], locale) if raw.get("total") is not None else None,
         )
     except ValidationError as exc:
         fields = sorted({".".join(str(p) for p in e["loc"]) for e in exc.errors()})

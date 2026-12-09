@@ -40,6 +40,11 @@ and the final approval are deterministic Python (`Decimal` math), never the mode
 
 Thresholds live in the `Thresholds` dataclass. All issues are collected, not just the first.
 
+**Vendor number formats** (`data/vendor_locales.csv`): each vendor is listed as `en` (`1,200.50`) or
+`de` (`1.200,50`). Amounts are parsed by that format, and a value that is invalid for it goes to review.
+For a vendor that is not listed, only unambiguous amounts are accepted. A single separator followed by
+exactly three digits (`1.200`, `1,200`) goes to review, because it could mean either 1200 or 1.2.
+
 ## Run it
 
 ```bash
