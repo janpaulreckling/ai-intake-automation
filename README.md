@@ -46,8 +46,12 @@ Thresholds live in the `Thresholds` dataclass. All issues are collected, not jus
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m src.generate_data      # (re)create sample docs + PO/receipt ledger
 .venv/bin/python -m src.main --mock        # full pipeline, no API key
-.venv/bin/python -m pytest                 # 30 tests, offline
+.venv/bin/python -m pytest                 # 84 tests, offline
+.venv/bin/python -m src.build_demo         # render docs/index.html (static demo) from output/summary.json
 ```
+
+The demo page in `docs/` is the GitHub Pages site. It is regenerated from the latest run, so run
+`src.main --mock` and then `src.build_demo` again after changing rules or data.
 
 Live extraction: copy `.env.example` to `.env` (git-ignored, loaded by the CLI) or `export`
 `ANTHROPIC_API_KEY`, then run without `--mock`. API/network failures are isolated per document

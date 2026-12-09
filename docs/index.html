@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Intake &amp; 3-Way Match: live demo</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d8dee4; --bg:#ffffff; --soft:#f6f8fa;
+          --ok:#1a7f37; --ok-bg:#dafbe1; --warn:#9a6700; --warn-bg:#fff8c5; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+         color:var(--ink); background:var(--bg); }
+  main { max-width:960px; margin:0 auto; padding:40px 24px 64px; }
+  h1 { font-size:28px; margin:0 0 6px; }
+  h2 { font-size:19px; margin:36px 0 12px; }
+  .lead { color:var(--muted); margin:0 0 24px; max-width:70ch; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .kpi { border:1px solid var(--line); border-radius:10px; padding:14px 16px; background:var(--soft); }
+  .kpi b { display:block; font-size:26px; }
+  .kpi span { color:var(--muted); font-size:13px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:13px; }
+  td.num { text-align:right; width:60px; }
+  code { font:13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .muted { color:var(--muted); }
+  .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:600; }
+  .pill.ok { background:var(--ok-bg); color:var(--ok); }
+  .pill.warn { background:var(--warn-bg); color:var(--warn); }
+  .note { font-size:13px; color:var(--muted); margin-top:10px; }
+  @media (max-width:640px) { .kpis { grid-template-columns:repeat(2,1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <h1>AI Intake &amp; 3-Way Match</h1>
+  <p class="lead">Each vendor invoice is read into structured fields, checked against its purchase order
+  and goods receipt, then either approved for payment or sent to a reviewer with a root-cause code.
+  The model only transcribes fields; all arithmetic and approval rules are deterministic.</p>
+
+  <div class="kpis">
+    <div class="kpi"><b>10</b><span>invoices processed</span></div>
+    <div class="kpi"><b>3</b><span>auto-approved (30% straight-through)</span></div>
+    <div class="kpi"><b>7</b><span>routed to review with a cause</span></div>
+    <div class="kpi"><b>~32 min</b><span>estimated time saved (assumption-based)</span></div>
+  </div>
+  <p class="note">Synthetic sample data. The time saving uses planning assumptions:
+  6.0 min manual handling per document and
+  4.0 min per reviewed exception. It is not measured.</p>
+
+  <h2>Why invoices went to review</h2>
+  <table>
+    <tr><th>Root cause</th><th class="num">Count</th><th>Meaning</th></tr>
+    <tr><td><code>QTY_EXCEEDS_RECEIPT</code></td><td class="num">3</td><td class="muted">Cumulative billed quantity exceeds goods received</td></tr>
+<tr><td><code>DUPLICATE_INVOICE</code></td><td class="num">2</td><td class="muted">Same vendor and invoice ID already paid or seen earlier in the batch</td></tr>
+<tr><td><code>MISSING_PO</code></td><td class="num">1</td><td class="muted">No purchase order reference on the invoice</td></tr>
+<tr><td><code>PO_NOT_FOUND</code></td><td class="num">1</td><td class="muted">Referenced PO is not in the ledger</td></tr>
+<tr><td><code>PRICE_VARIANCE</code></td><td class="num">1</td><td class="muted">Unit price differs from the PO by more than 2%</td></tr>
+<tr><td><code>TAX_MATH_ERROR</code></td><td class="num">1</td><td class="muted">Tax does not match subtotal times rate</td></tr>
+  </table>
+
+  <h2>Every document and its decision</h2>
+  <table>
+    <tr><th>File</th><th>Invoice</th><th>Decision</th><th>Issue codes</th></tr>
+    <tr><td><code>inv_0900_northwind.md</code></td><td>INV-0900</td><td><span class="pill warn">Needs review</span></td><td class="muted">DUPLICATE_INVOICE</td></tr>
+<tr><td><code>inv_1001_acme.md</code></td><td>INV-1001</td><td><span class="pill ok">Auto-approved</span></td><td class="muted">none</td></tr>
+<tr><td><code>inv_1001_acme_resend.json</code></td><td>INV-1001</td><td><span class="pill warn">Needs review</span></td><td class="muted">DUPLICATE_INVOICE, QTY_EXCEEDS_RECEIPT, QTY_EXCEEDS_RECEIPT</td></tr>
+<tr><td><code>inv_1004_acme.md</code></td><td>INV-1004</td><td><span class="pill warn">Needs review</span></td><td class="muted">QTY_EXCEEDS_RECEIPT</td></tr>
+<tr><td><code>inv_1005_initech.txt</code></td><td>INV-1005</td><td><span class="pill warn">Needs review</span></td><td class="muted">MISSING_PO</td></tr>
+<tr><td><code>inv_2002_northwind.json</code></td><td>INV-2002</td><td><span class="pill ok">Auto-approved</span></td><td class="muted">none</td></tr>
+<tr><td><code>inv_3003_globex.txt</code></td><td>INV-3003</td><td><span class="pill warn">Needs review</span></td><td class="muted">PRICE_VARIANCE</td></tr>
+<tr><td><code>inv_3006_globex.txt</code></td><td>INV-3006</td><td><span class="pill ok">Auto-approved</span></td><td class="muted">none</td></tr>
+<tr><td><code>inv_5005_initech.txt</code></td><td>INV-5005</td><td><span class="pill warn">Needs review</span></td><td class="muted">TAX_MATH_ERROR</td></tr>
+<tr><td><code>inv_6009_globex.md</code></td><td>INV-6009</td><td><span class="pill warn">Needs review</span></td><td class="muted">PO_NOT_FOUND</td></tr>
+  </table>
+
+  <p class="note">Generated from <code>output/summary.json</code> by <code>src/build_demo.py</code>.
+  Source: <a href="https://github.com/janpaulreckling/ai-intake-automation">github.com/janpaulreckling/ai-intake-automation</a>.</p>
+</main>
+</body>
+</html>
