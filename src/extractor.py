@@ -23,12 +23,55 @@ class ExtractionError(Exception):
 
 
 # ---- shared helpers -----------------------------------------------------------------
+_NOISE = re.compile(r"\s|%|[$€£¥]|USD|EUR|GBP", re.I)  # whitespace, units, currency (not separators)
+_PLAIN_NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
+_GROUPED_COMMA = re.compile(r"-?\d{1,3}(?:,\d{3})+")       # en thousands: 1,200 / 1,200,000
+_GROUPED_DOT = re.compile(r"-?\d{1,3}(?:\.\d{3})+")        # de thousands: 1.200 / 1.200.000
+_DECIMAL_COMMA = re.compile(r"-?\d+,\d{1,2}")              # de decimal: 2,5 / 1200,50
+
+
+def _normalize_numeric_string(s: str) -> str:
+    """Turn a cleaned string into a plain '-?digits[.digits]' form, or raise.
+
+    Handles en ("1,200.50") and de ("1.200,50") formats. Ambiguity is resolved as follows:
+    a comma followed by exactly three digits is a thousands separator, a comma followed by
+    one or two digits is a decimal comma, and anything else is rejected rather than guessed."""
+    if "," in s and "." in s:
+        # Both present: the one that appears last is the decimal point, the other is grouping.
+        if s.rfind(",") > s.rfind("."):
+            s = s.replace(".", "").replace(",", ".")
+        else:
+            s = s.replace(",", "")
+    elif "," in s:
+        if _GROUPED_COMMA.fullmatch(s):
+            s = s.replace(",", "")
+        elif _DECIMAL_COMMA.fullmatch(s):
+            s = s.replace(",", ".")
+        else:
+            raise ExtractionError(f"ambiguous separators: {s!r}")
+    elif s.count(".") > 1:
+        if not _GROUPED_DOT.fullmatch(s):
+            raise ExtractionError(f"ambiguous separators: {s!r}")
+        s = s.replace(".", "")  # de thousands: 1.200.000
+    if not _PLAIN_NUMBER.fullmatch(s):
+        raise ExtractionError(f"not a number: {s!r}")
+    return s
+
+
 def _num(raw: Any) -> Decimal:
-    s = re.sub(r"[^\d.\-]", "", str(raw))
+    """Parse a monetary/quantity value. Only str, int, float and Decimal are accepted; dicts,
+    lists, bools and None are rejected instead of being stringified into a number."""
+    if isinstance(raw, bool) or not isinstance(raw, (str, int, float, Decimal)):
+        raise ExtractionError(f"not a number: {type(raw).__name__}")
+    if isinstance(raw, str):
+        return Decimal(_normalize_numeric_string(_NOISE.sub("", raw)))
     try:
-        return Decimal(s)
+        value = Decimal(str(raw))
     except InvalidOperation as exc:
         raise ExtractionError(f"not a number: {raw!r}") from exc
+    if not value.is_finite():
+        raise ExtractionError(f"not a finite number: {raw!r}")
+    return value
 
 
 def _first(d: Dict[str, Any], *keys: str) -> Any:
@@ -147,6 +190,9 @@ def _call_llm(prompt: str) -> str:  # isolated so tests can stub it
             msg = client.messages.create(**kwargs)  # model rejects the parameter: retry without it
         return "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
     except ExtractionError:
+        raise
+    except (anthropic.AuthenticationError, anthropic.PermissionDeniedError):
+        # A revoked or forbidden key affects every document: abort the run, don't route each to review.
         raise
     except Exception as exc:  # noqa: BLE001 - deliberate: isolate per-document failures
         raise ExtractionError(f"LLM call failed: {type(exc).__name__}: {exc}") from exc

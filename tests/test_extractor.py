@@ -1,4 +1,5 @@
 import json
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -94,12 +95,19 @@ def _fake_anthropic(monkeypatch, create):
     class BadRequestError(Exception):
         pass
 
+    class AuthenticationError(Exception):
+        pass
+
+    class PermissionDeniedError(Exception):
+        pass
+
     class Client:
         def __init__(self, **kw):
             self.messages = types.SimpleNamespace(create=create)
 
     mod = types.ModuleType("anthropic")
     mod.Anthropic, mod.BadRequestError = Client, BadRequestError
+    mod.AuthenticationError, mod.PermissionDeniedError = AuthenticationError, PermissionDeniedError
     monkeypatch.setitem(sys.modules, "anthropic", mod)
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
     return mod
@@ -145,6 +153,17 @@ def test_other_bad_request_is_not_retried(monkeypatch):
     assert len(calls) == 1
 
 
+@pytest.mark.parametrize("err", ["AuthenticationError", "PermissionDeniedError"])
+def test_revoked_key_aborts_instead_of_becoming_extraction_error(monkeypatch, err):
+    holder = {}
+
+    def create(**kw):
+        raise getattr(holder["mod"], err)("invalid x-api-key")
+    holder["mod"] = _fake_anthropic(monkeypatch, create)
+    with pytest.raises(getattr(holder["mod"], err)):  # not ExtractionError: the run must stop
+        extractor._call_llm("p")
+
+
 def test_api_failure_isolated_per_document_in_pipeline(monkeypatch, tmp_path):
     from src.pipeline import run_pipeline
     data = RAW.parent
@@ -170,6 +189,26 @@ def test_dotenv_loader(monkeypatch, tmp_path):
     load_dotenv(tmp_path / "missing")  # no file: no error
 
 
+@pytest.mark.parametrize("line, expected", [
+    ("export ZZ_X=k1", "k1"),                       # shell-style export prefix
+    ("export\tZZ_X=k1", "k1"),
+    ('ZZ_X="a #b"', "a #b"),                        # ' #' inside quotes is part of the value
+    ("ZZ_X='a # b'  # trailing comment", "a # b"),
+    ("ZZ_X=plain # comment", "plain"),              # unquoted inline comment
+    ("ZZ_X=abc#notacomment", "abc#notacomment"),    # '#' without leading space is kept
+    ("ZZ_X=#only-comment", None),                   # empty after comment -> not set
+])
+def test_dotenv_quoting_and_export(monkeypatch, tmp_path, line, expected):
+    from src.env import load_dotenv
+    import os
+    monkeypatch.delenv("ZZ_X", raising=False)
+    f = tmp_path / ".env"
+    f.write_text(line + "\n")
+    load_dotenv(f)
+    assert os.environ.get("ZZ_X") == expected
+    monkeypatch.delenv("ZZ_X", raising=False)
+
+
 @pytest.mark.parametrize("bad", [
     '{"line_items": null}',            # null -> treated as empty -> schema rejects (min 1 line)
     '{"line_items": ["x"]}',           # items not objects
@@ -188,6 +227,46 @@ def test_wrong_shape_llm_reply_raises_extraction_error(monkeypatch, bad):
 def test_wrong_shape_mock_json_raises_extraction_error(bad):
     with pytest.raises(ExtractionError):
         extract_invoice(bad, mock=True)
+
+
+@pytest.mark.parametrize("raw, expected", [
+    ("1.200,50", "1200.50"),           # de thousands + decimal comma
+    ("2,50 EUR", "2.50"),              # decimal comma with currency suffix (was 250)
+    ("1,5", "1.5"),                    # single-digit decimal comma (was 15)
+    ("1.200.000", "1200000"),          # de thousands, no decimals
+    ("1,200,000.75", "1200000.75"),    # en thousands + decimal point
+    ("1,200", "1200"),                 # three digits after comma = thousands
+])
+def test_num_handles_en_and_de_formats(raw, expected):
+    assert extractor._num(raw) == Decimal(expected)
+
+
+@pytest.mark.parametrize("bad", ["1,2345", "1.2,3,4", "1,20.5.0", "1.20.5"])
+def test_num_rejects_ambiguous_separators(bad):
+    with pytest.raises(ExtractionError):
+        extractor._num(bad)
+
+
+@pytest.mark.parametrize("bad", [{"amount": 1200}, [5, 6], "1e3", "12abc", True, None, float("nan")])
+def test_num_rejects_non_numeric_values(bad):
+    with pytest.raises(ExtractionError):
+        extractor._num(bad)
+
+
+@pytest.mark.parametrize("raw, expected", [
+    ("$1,200.50", "1200.50"), ("USD 1,200", "1200"), ("8%", "8"), (" -3 ", "-3"),
+    (5, "5"), (2.5, "2.5"), (Decimal("7.25"), "7.25"),
+])
+def test_num_accepts_money_strings_and_plain_types(raw, expected):
+    assert extractor._num(raw) == Decimal(expected)
+
+
+def test_dict_quantity_in_mock_json_is_rejected():
+    doc = ('{"invoice_id": "INV-1", "vendor": "V", "po_number": null, "invoice_date": "2026-01-01",'
+           ' "currency": "USD", "line_items": [{"sku": "A", "quantity": {"amount": 1200},'
+           ' "unit_price": "1", "line_total": "1"}]}')
+    with pytest.raises(ExtractionError):
+        extract_invoice(doc, mock=True)
 
 
 @pytest.mark.parametrize("bad", ["[1, 2]", '"str"', "3"])
