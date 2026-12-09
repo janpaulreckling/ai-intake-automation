@@ -230,74 +230,32 @@ def test_wrong_shape_mock_json_raises_extraction_error(bad):
 
 
 @pytest.mark.parametrize("raw, expected", [
-    ("1.200,50", "1200.50"),           # de thousands + decimal comma
-    ("2,50 EUR", "2.50"),              # decimal comma with currency suffix (was 250)
-    ("1,5", "1.5"),                    # single-digit decimal comma (was 15)
-    ("1.200.000", "1200000"),          # de thousands, no decimals
-    ("1,200,000.75", "1200000.75"),    # en thousands + decimal point
+    ("1,200", "1200"),                 # thousands group
+    ("1,200,000.75", "1200000.75"),    # several groups + decimal point
+    ("1.5", "1.5"),                    # dot is the decimal point
+    ("1.200", "1.2"),                  # English: 1.200 is one decimal place, not 1200
+    ("$1,200.50", "1200.50"),
+    ("USD 1,200.00", "1200.00"),
+    ("8%", "8"),
+    (" -3 ", "-3"),
+    (5, "5"), (2.5, "2.5"), (Decimal("7.25"), "7.25"),
 ])
-def test_num_handles_en_and_de_formats(raw, expected):
+def test_num_accepts_english_format(raw, expected):
     assert extractor._num(raw) == Decimal(expected)
 
 
-@pytest.mark.parametrize("bad", ["1,2345", "1.2,3,4", "1,20.5.0", "1.20.5"])
-def test_num_rejects_ambiguous_separators(bad):
+@pytest.mark.parametrize("bad", [
+    "1,5",              # decimal comma: not English
+    "2,50 EUR",         # decimal comma with currency
+    "1.200,50",         # German format: rejected, not read as 1.20050
+    "1.200.000",        # dot used as thousands: not English
+    "1,2345",           # comma group must be exactly three digits
+    "1,20.5.0",
+    "1.20.5",
+])
+def test_num_rejects_non_english_formats(bad):
     with pytest.raises(ExtractionError):
         extractor._num(bad)
-
-
-@pytest.mark.parametrize("raw", ["1,200", "1.200", "12.345", "1,200 USD"])
-def test_single_separator_with_three_digits_is_ambiguous_without_vendor_locale(raw):
-    with pytest.raises(ExtractionError):
-        extractor._num(raw)
-
-
-@pytest.mark.parametrize("raw, locale, expected", [
-    ("1,200", "en", "1200"),           # en: comma groups thousands
-    ("1,200.50", "en", "1200.50"),
-    ("1.200", "en", "1.2"),            # en: dot is the decimal point
-    ("1.200", "de", "1200"),           # de: dot groups thousands
-    ("1,200", "de", "1.2"),            # de: comma is the decimal comma
-    ("1.200,50", "de", "1200.50"),
-    ("1,5", "de", "1.5"),
-    ("1.200.000", "de", "1200000"),
-])
-def test_num_follows_vendor_locale(raw, locale, expected):
-    assert extractor._num(raw, locale) == Decimal(expected)
-
-
-@pytest.mark.parametrize("raw, locale", [
-    ("1,5", "en"),                     # en: a lone comma is not a thousands group
-    ("1,2345", "en"),
-    ("1.5", "de"),                     # de: dot only as a three-digit group
-    ("1.2,3", "de"),
-])
-def test_num_rejects_values_not_valid_for_vendor_locale(raw, locale):
-    with pytest.raises(ExtractionError):
-        extractor._num(raw, locale)
-
-
-def test_vendor_locale_lookup_and_unknown_vendor(monkeypatch, tmp_path):
-    cfg = tmp_path / "vendor_locales.csv"
-    cfg.write_text("vendor,number_format\nMüller GmbH,de\nAcme,en\n", encoding="utf-8")
-    monkeypatch.setattr(extractor, "VENDOR_LOCALES_PATH", cfg)
-    assert extractor._vendor_locale("  müller gmbh ") == "de"
-    assert extractor._vendor_locale("Acme") == "en"
-    assert extractor._vendor_locale("Unlisted Ltd") is None
-    assert extractor._vendor_locale(None) is None
-
-
-def test_german_vendor_amount_is_parsed_in_pipeline_extraction(monkeypatch, tmp_path):
-    cfg = tmp_path / "vendor_locales.csv"
-    cfg.write_text("vendor,number_format\nMüller GmbH,de\n", encoding="utf-8")
-    monkeypatch.setattr(extractor, "VENDOR_LOCALES_PATH", cfg)
-    doc = ('{"invoice_id": "INV-7", "vendor": "Müller GmbH", "po_number": null, "invoice_date": "2026-01-01",'
-           ' "currency": "EUR", "line_items": [{"sku": "A", "quantity": "2", "unit_price": "600,25",'
-           ' "line_total": "1.200,50"}], "subtotal": "1.200,50", "tax_amount": "0", "total": "1.200,50"}')
-    inv = extract_invoice(doc, mock=True)
-    assert inv.line_items[0].line_total == Decimal("1200.50")
-    assert inv.subtotal == Decimal("1200.50")
-    assert inv.total == Decimal("1200.50")
 
 
 @pytest.mark.parametrize("bad", [{"amount": 1200}, [5, 6], "1e3", "12abc", True, None, float("nan")])
@@ -306,12 +264,6 @@ def test_num_rejects_non_numeric_values(bad):
         extractor._num(bad)
 
 
-@pytest.mark.parametrize("raw, expected", [
-    ("$1,200.50", "1200.50"), ("USD 1,200.00", "1200.00"), ("8%", "8"), (" -3 ", "-3"),
-    (5, "5"), (2.5, "2.5"), (Decimal("7.25"), "7.25"),
-])
-def test_num_accepts_money_strings_and_plain_types(raw, expected):
-    assert extractor._num(raw) == Decimal(expected)
 
 
 def test_dict_quantity_in_mock_json_is_rejected():
