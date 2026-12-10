@@ -233,7 +233,8 @@ def test_wrong_shape_mock_json_raises_extraction_error(bad):
     ("1,200", "1200"),                 # thousands group
     ("1,200,000.75", "1200000.75"),    # several groups + decimal point
     ("1.5", "1.5"),                    # dot is the decimal point
-    ("1.200", "1.2"),                  # English: 1.200 is one decimal place, not 1200
+    ("1.20", "1.2"),                   # two decimals are fine
+    ("1,200.500", "1200.500"),         # grouped thousands with explicit decimals
     ("$1,200.50", "1200.50"),
     ("USD 1,200.00", "1200.00"),
     ("8%", "8"),
@@ -249,6 +250,9 @@ def test_num_accepts_english_format(raw, expected):
     "2,50 EUR",         # decimal comma with currency
     "1.200,50",         # German format: rejected, not read as 1.20050
     "1.200.000",        # dot used as thousands: not English
+    "1.200",            # dotted thousands or 3 decimals: needs review, never 1.2
+    "12.345",
+    "0.125",            # cost of the rule: a legitimate 3-decimal unit price also goes to review
     "1,2345",           # comma group must be exactly three digits
     "1,20.5.0",
     "1.20.5",

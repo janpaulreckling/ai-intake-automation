@@ -41,7 +41,7 @@ and the final approval are deterministic Python (`Decimal` math), never the mode
 Thresholds live in the `Thresholds` dataclass. All issues are collected, not just the first.
 
 **Number format:** amounts must use English format: `.` is the decimal point and `,` may only group
-thousands in blocks of three (`1,200.50`). Other forms such as `1.200,50` or `2,50` go to review
+thousands in blocks of three (`1,200.50`). Other forms such as `1.200,50` or `2,50` go to review, and so does any amount with exactly three decimals (`1.200`, `0.125`): it could be thousands, so it is not guessed
 instead of being guessed.
 
 ## Run it
@@ -50,7 +50,7 @@ instead of being guessed.
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m src.generate_data      # (re)create sample docs + PO/receipt ledger
 .venv/bin/python -m src.main --mock        # full pipeline, no API key
-.venv/bin/python -m pytest                 # 85 tests, offline
+.venv/bin/python -m pytest                 # 89 tests, offline
 .venv/bin/python -m src.build_demo         # render docs/index.html (static demo) from output/summary.json
 ```
 

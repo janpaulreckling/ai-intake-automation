@@ -26,6 +26,7 @@ class ExtractionError(Exception):
 _NOISE = re.compile(r"\s|%|[$€£¥]|USD|EUR|GBP", re.I)  # whitespace, units, currency
 _PLAIN_NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
 _GROUPED = re.compile(r"-?\d{1,3}(?:,\d{3})+(?:\.\d+)?")  # 1,200 / 1,200,000.75
+_DOTTED_THOUSANDS = re.compile(r"-?\d{1,3}\.\d{3}")       # 1.200 / 0.125: thousands or 3 decimals?
 
 
 def _normalize_numeric_string(s: str) -> str:
@@ -36,6 +37,9 @@ def _normalize_numeric_string(s: str) -> str:
         if not _GROUPED.fullmatch(s):
             raise ExtractionError(f"comma is not a thousands separator: {s!r}")
         s = s.replace(",", "")
+    elif _DOTTED_THOUSANDS.fullmatch(s):
+        # '1.200' may mean 1200 in a vendor's dotted format; English reads it as 1.2. Don't guess.
+        raise ExtractionError(f"dotted amount needs review (thousands or decimals?): {s!r}")
     if not _PLAIN_NUMBER.fullmatch(s):
         raise ExtractionError(f"not a number: {s!r}")
     return s
