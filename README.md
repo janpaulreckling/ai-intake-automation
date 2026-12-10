@@ -109,6 +109,8 @@ logic on clean text. It does not show OCR robustness: the source is plain text, 
 Run live against Gemini (`gemini-4-hydrogen`) on the 10 sample invoices: 10/10 extracted with no
 `EXTRACTION_FAILED`, and 3 auto-approved / 7 routed to review. All 10 decisions and issue codes match the
 deterministic `--mock` reference run (for example `PRICE_VARIANCE`, `MISSING_PO`, `TAX_MATH_ERROR`).
+A step-by-step walkthrough with two real sample invoices is in [`docs/case-study/`](docs/case-study/index.html).
+
 The 110 tests pass offline on Python 3.12 (109 pass and one SDK check is skipped on 3.9, where google-genai is not installed). The live run is a single run, not a benchmark.
 
 ## Time saved / error reduction

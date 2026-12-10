@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Intake &amp; 3-Way Match: a walkthrough</title>
+<style>
+  :root { --ink:#1f2328; --muted:#59636e; --line:#d8dee4; --bg:#ffffff; --soft:#f6f8fa;
+          --ok:#1a7f37; --ok-bg:#dafbe1; --warn:#9a6700; --warn-bg:#fff8c5; --bad:#cf222e; --bad-bg:#ffebe9; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.6 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:900px; margin:0 auto; padding:40px 24px 64px; }
+  h1 { font-size:28px; margin:0 0 6px; }
+  h2 { font-size:20px; margin:40px 0 8px; }
+  h3 { font-size:16px; margin:22px 0 6px; }
+  .lead { color:var(--muted); margin:0 0 20px; max-width:70ch; }
+  .steps { counter-reset: s; list-style:none; padding:0; margin:0; display:grid; gap:10px; }
+  .steps li { counter-increment: s; border:1px solid var(--line); border-radius:10px; padding:12px 16px 12px 56px; position:relative; background:var(--soft); }
+  .steps li::before { content: counter(s); position:absolute; left:16px; top:12px; width:26px; height:26px; border-radius:50%;
+                      background:var(--ink); color:#fff; font-weight:600; text-align:center; line-height:26px; font-size:13px; }
+  .steps b { display:block; }
+  .who { font-size:12px; font-weight:600; padding:1px 8px; border-radius:999px; margin-left:6px; vertical-align:1px; }
+  .who.code { background:#ddf4ff; color:#0550ae; }
+  .who.llm { background:#fbefff; color:#8250df; }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin:6px 0 4px; }
+  th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:13px; }
+  td.num, th.num { text-align:right; }
+  code { font:13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .muted { color:var(--muted); }
+  .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:600; }
+  .pill.ok { background:var(--ok-bg); color:var(--ok); }
+  .pill.warn { background:var(--warn-bg); color:var(--warn); }
+  .pill.bad { background:var(--bad-bg); color:var(--bad); }
+  .case { border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin-top:16px; }
+  .raw { background:var(--soft); border:1px solid var(--line); border-radius:8px; padding:12px 14px; white-space:pre; font:13px/1.5 ui-monospace, Menlo, monospace; overflow-x:auto; }
+  .note { font-size:13px; color:var(--muted); }
+  .check-ok::before { content:"✓ "; color:var(--ok); font-weight:700; }
+  .check-bad::before { content:"✗ "; color:var(--bad); font-weight:700; }
+</style>
+</head>
+<body>
+<main>
+  <h1>AI Intake &amp; 3-Way Match: a walkthrough</h1>
+  <p class="lead">A vendor invoice arrives. Before anyone pays it, the system asks three questions: is the invoice
+  arithmetically right, does it match the purchase order (PO), and was the goods receipt for that quantity actually
+  recorded? This page follows two real invoices from the sample run through each step. The live demo shows the
+  results; this page shows how they were reached.</p>
+
+  <h2>The five steps</h2>
+  <ol class="steps">
+    <li><b>Read the document <span class="who llm">AI</span></b>
+      The raw text of the invoice (from OCR in a real setting) is turned into fields: vendor, invoice number, PO
+      number, date, line items, subtotal, tax and total. The model only transcribes. It is told not to calculate or
+      correct anything.</li>
+    <li><b>Check the structure <span class="who code">code</span></b>
+      Every field must match the schema. A wrong type or a missing required field is rejected, and the document goes to
+      review as <code>EXTRACTION_FAILED</code>. Nothing is guessed.</li>
+    <li><b>Check the arithmetic <span class="who code">code</span></b>
+      Each line total must equal quantity times unit price. The subtotal must equal the sum of the lines, and the tax
+      and total must follow from the subtotal. All calculations use exact decimals, and the tolerance for rounding is
+      0.02.</li>
+    <li><b>Match against the PO and goods receipt <span class="who code">code</span></b>
+      The PO number must exist. For every line: the unit price may differ from the PO by at most 2%, and the billed
+      quantity may not exceed the quantity received. An invoice that is already in the history or earlier in the batch
+      is flagged as a duplicate.</li>
+    <li><b>Decide and route <span class="who code">code</span></b>
+      No issues means auto-approved. Any issue means review, and the reviewer receives the invoice with its root-cause
+      codes. The model never decides. It only transcribes, so a wrong number cannot approve a payment.</li>
+  </ol>
+
+  <h2>Case 1: a clean invoice (INV-1001, Acme Industrial Supply)</h2>
+  <div class="case">
+    <div class="raw">Vendor: Acme Industrial Supply     PO Number: PO-5001     Currency: USD
+SKU       Description     Qty   Unit Price   Line Total
+BLT-100   Hex bolt M8     100   0.45         45.00
+WSH-200   Flat washer M8  200   0.10         20.00
+Subtotal: 65.00    Tax (8.0%): 5.20    Total: 70.20</div>
+    <h3>What the matcher compares</h3>
+    <table>
+      <tr><th>SKU</th><th class="num">Billed qty</th><th class="num">PO price</th><th class="num">Received qty</th><th class="num">Price gap</th></tr>
+      <tr><td><code>BLT-100</code></td><td class="num">100</td><td class="num">0.45</td><td class="num">100</td><td class="num">0.0%</td></tr>
+      <tr><td><code>WSH-200</code></td><td class="num">200</td><td class="num">0.10</td><td class="num">200</td><td class="num">0.0%</td></tr>
+    </table>
+    <h3>The checks</h3>
+    <ul>
+      <li class="check-ok">Line totals: 100 × 0.45 = 45.00 and 200 × 0.10 = 20.00</li>
+      <li class="check-ok">Subtotal: 45.00 + 20.00 = 65.00</li>
+      <li class="check-ok">Tax: 8.0% of 65.00 = 5.20</li>
+      <li class="check-ok">Total: 65.00 + 5.20 = 70.20</li>
+      <li class="check-ok">PO-5001 exists; prices match; billed quantities do not exceed receipts</li>
+      <li class="check-ok">No duplicate of an earlier invoice</li>
+    </ul>
+    <p><span class="pill ok">AUTO-APPROVED</span> No issues, so the invoice goes straight to payment.</p>
+  </div>
+
+  <h2>Case 2: a price that does not match the PO (INV-3003, Globex Electronics)</h2>
+  <div class="case">
+    <div class="raw">Vendor: Globex Electronics     PO Number: PO-5003     Currency: USD
+SKU       Description      Qty   Unit Price   Line Total
+CAB-USB   USB-C cable 1m   40    9.00         360.00
+Subtotal: 360.00    Tax (8.0%): 28.80    Total Due: 388.80</div>
+    <h3>What the matcher compares</h3>
+    <table>
+      <tr><th>SKU</th><th class="num">Billed qty</th><th class="num">Invoice price</th><th class="num">PO price</th><th class="num">Received qty</th><th class="num">Price gap</th></tr>
+      <tr><td><code>CAB-USB</code></td><td class="num">40</td><td class="num">9.00</td><td class="num">8.50</td><td class="num">40</td><td class="num">+5.88%</td></tr>
+    </table>
+    <h3>The checks</h3>
+    <ul>
+      <li class="check-ok">Line total, subtotal, tax and total all add up (40 × 9.00 = 360.00, tax 28.80, total 388.80)</li>
+      <li class="check-ok">PO-5003 exists; billed quantity 40 equals received quantity 40</li>
+      <li class="check-bad">Unit price is 5.88% above the PO, which is more than the 2% tolerance: <code>PRICE_VARIANCE</code></li>
+    </ul>
+    <p><span class="pill warn">NEEDS REVIEW</span> The arithmetic is correct, so the invoice itself is fine. The price is
+    not what was agreed, so a reviewer decides whether to pay the higher price, ask for a credit note, or reject it.
+    The reviewer sees the exact gap, and the system does not approve it on its own.</p>
+  </div>
+
+  <h2>Reading the root-cause codes</h2>
+  <table>
+    <tr><th>Code</th><th>Meaning</th></tr>
+    <tr><td><code>PRICE_VARIANCE</code></td><td>Unit price differs from the PO by more than 2%</td></tr>
+    <tr><td><code>QTY_EXCEEDS_RECEIPT</code></td><td>Billed quantity is higher than the goods received</td></tr>
+    <tr><td><code>MISSING_PO</code></td><td>The invoice has no PO reference</td></tr>
+    <tr><td><code>PO_NOT_FOUND</code></td><td>The referenced PO is not in the ledger</td></tr>
+    <tr><td><code>DUPLICATE_INVOICE</code></td><td>Same vendor and invoice number already paid or seen earlier in the batch</td></tr>
+    <tr><td><code>TAX_MATH_ERROR</code></td><td>Tax does not equal the subtotal times the rate</td></tr>
+    <tr><td><code>LINE_TOTAL_ERROR</code> / <code>SUBTOTAL_ERROR</code> / <code>TOTAL_ERROR</code></td><td>A total does not add up</td></tr>
+    <tr><td><code>EXTRACTION_FAILED</code></td><td>The document could not be read into the required structure</td></tr>
+  </table>
+
+  <h2>What this does and does not show</h2>
+  <ul>
+    <li>The data is synthetic. The ledger of purchase orders and receipts was generated for the sample.</li>
+    <li>The invoices are plain text, not scanned images. Real OCR errors would be harder for the extraction step.</li>
+    <li>The 2% price tolerance and the 0.02 rounding tolerance are business choices. They live in one file,
+    <code>src/validator.py</code>, and can be changed there.</li>
+    <li>In the sample run, extraction was checked live against Gemini: all 10 invoices were read, and every decision
+    matches the offline reference run. That is one run, not a benchmark.</li>
+  </ul>
+
+  <p class="note">Generated from the sample documents in <code>data/raw_docs/</code> and the ledger in <code>data/reference_po.csv</code>.
+  Back to the <a href="../">live demo</a>.</p>
+</main>
+</body>
+</html>
