@@ -5,6 +5,9 @@ import argparse
 from pathlib import Path
 
 from .env import load_dotenv
+import sys
+
+from .extractor import LLMAuthError
 from .pipeline import run_pipeline
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,7 +23,11 @@ def main() -> int:
     a = ap.parse_args()
     load_dotenv(ROOT / ".env")  # only the CLI reads .env; library code uses os.environ
 
-    s = run_pipeline(a.input, a.po, a.history, a.output, mock=a.mock)
+    try:
+        s = run_pipeline(a.input, a.po, a.history, a.output, mock=a.mock)
+    except LLMAuthError as exc:
+        print(f"ABORTED: {exc}. Check GEMINI_API_KEY in .env (no documents were routed).", file=sys.stderr)
+        return 2
     print(f"{'FILE':32} {'INVOICE':10} {'DECISION':14} CODES")
     for r in s["results"]:
         print(f"{r['file']:32} {str(r['invoice_id']):10} {r['decision']:14} {','.join(r['issue_codes'])}")

@@ -50,7 +50,7 @@ instead of being guessed.
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m src.generate_data      # (re)create sample docs + PO/receipt ledger
 .venv/bin/python -m src.main --mock        # full pipeline, no API key
-.venv/bin/python -m pytest                 # 103 tests, offline
+.venv/bin/python -m pytest                 # 108 tests, offline
 .venv/bin/python -m src.build_demo         # render docs/index.html (static demo) from output/summary.json
 ```
 
@@ -109,7 +109,7 @@ logic on clean text. It does not show OCR robustness: the source is plain text, 
 Run live against Gemini (`gemini-4-hydrogen`) on the 10 sample invoices: 10/10 extracted with no
 `EXTRACTION_FAILED`, and 3 auto-approved / 7 routed to review. All 10 decisions and issue codes match the
 deterministic `--mock` reference run (for example `PRICE_VARIANCE`, `MISSING_PO`, `TAX_MATH_ERROR`).
-The 103 tests pass offline on Python 3.9 and 3.12; the live run is a single run, not a benchmark.
+The 108 tests pass offline on Python 3.9 and 3.12; the live run is a single run, not a benchmark.
 
 ## Time saved / error reduction
 

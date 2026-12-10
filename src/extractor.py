@@ -22,6 +22,11 @@ class ExtractionError(Exception):
     """Document could not be turned into a valid Invoice (routed to review)."""
 
 
+class LLMAuthError(Exception):
+    """The provider rejected the API key (revoked, invalid or forbidden). Every document would fail
+    the same way, so this is deliberately NOT an ExtractionError: the run aborts instead."""
+
+
 # ---- shared helpers -----------------------------------------------------------------
 _NOISE = re.compile(r"\s|%|[$€£¥]|USD|EUR|GBP", re.I)  # whitespace, units, currency
 _PLAIN_NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
@@ -179,6 +184,10 @@ def _call_gemini(prompt: str) -> str:
             timeout=90.0,
         )
     except Exception as exc:  # noqa: BLE001 - SDK/network errors: surface, never fall back to mock
+        code = getattr(exc, "code", None)
+        status = str(getattr(exc, "status", "") or "")
+        if code in (401, 403) or status in ("UNAUTHENTICATED", "PERMISSION_DENIED"):
+            raise LLMAuthError(f"Gemini rejected the API key ({code} {status}); run aborted") from None
         raise ExtractionError(f"Gemini call failed: {type(exc).__name__}: "
                               f"{str(exc).replace(key, '***')}") from None
     status = str(getattr(result, "status", "") or "")

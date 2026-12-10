@@ -382,3 +382,60 @@ def test_unknown_provider_is_rejected(monkeypatch):
     monkeypatch.setenv("PIPELINE_LLM_PROVIDER", "openai")
     with pytest.raises(ExtractionError, match="unknown PIPELINE_LLM_PROVIDER"):
         extractor._call_llm("p")
+
+
+class _SdkError(Exception):
+    """Stands in for google.genai.errors.APIError (carries .code and .status)."""
+    def __init__(self, code, status):
+        super().__init__(f"{code} {status}")
+        self.code, self.status = code, status
+
+
+@pytest.mark.parametrize("code, status", [(401, "UNAUTHENTICATED"), (403, "PERMISSION_DENIED")])
+def test_gemini_rejected_key_raises_auth_error_not_extraction_error(monkeypatch, code, status):
+    from src.extractor import LLMAuthError
+
+    def create(**kw):
+        raise _SdkError(code, status)
+    _fake_genai(monkeypatch, create)
+    with pytest.raises(LLMAuthError, match="rejected the API key"):
+        extractor._call_llm("p")
+
+
+def test_gemini_server_error_stays_per_document(monkeypatch):
+    def create(**kw):
+        raise _SdkError(500, "INTERNAL")
+    _fake_genai(monkeypatch, create)
+    with pytest.raises(ExtractionError) as info:
+        extractor._call_llm("p")
+    assert not isinstance(info.value, extractor.LLMAuthError)
+
+
+def test_rejected_key_aborts_whole_pipeline_run(monkeypatch, tmp_path):
+    from src.extractor import LLMAuthError
+    from src.pipeline import run_pipeline
+    data = RAW.parent
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    (raw / "a.txt").write_text("x")
+    (raw / "b.txt").write_text("y")
+
+    def revoked(prompt):
+        raise LLMAuthError("Gemini rejected the API key (401 UNAUTHENTICATED); run aborted")
+    monkeypatch.setattr(extractor, "_call_llm", revoked)
+    with pytest.raises(LLMAuthError):  # no per-document EXTRACTION_FAILED flood
+        run_pipeline(raw, data / "reference_po.csv", data / "invoice_history.csv", tmp_path / "out", mock=False)
+
+
+def test_cli_returns_2_and_reports_rejected_key(monkeypatch, tmp_path, capsys):
+    from src import main as cli
+    from src.extractor import LLMAuthError
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    (raw / "a.txt").write_text("x")
+    monkeypatch.setattr(extractor, "_call_llm", lambda p: (_ for _ in ()).throw(LLMAuthError("rejected")))
+    monkeypatch.setattr("sys.argv", ["main", "--input", str(raw), "--po", str(RAW.parent / "reference_po.csv"),
+                                     "--history", str(RAW.parent / "invoice_history.csv"),
+                                     "--output", str(tmp_path / "out")])
+    assert cli.main() == 2
+    assert "ABORTED" in capsys.readouterr().err
