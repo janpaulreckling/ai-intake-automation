@@ -50,7 +50,7 @@ instead of being guessed.
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m src.generate_data      # (re)create sample docs + PO/receipt ledger
 .venv/bin/python -m src.main --mock        # full pipeline, no API key
-.venv/bin/python -m pytest                 # 98 tests, offline
+.venv/bin/python -m pytest                 # 103 tests, offline
 .venv/bin/python -m src.build_demo         # render docs/index.html (static demo) from output/summary.json
 ```
 
@@ -58,10 +58,13 @@ The demo page in `docs/` is the GitHub Pages site. It is regenerated from the la
 `src.main --mock` and then `src.build_demo` again after changing rules or data.
 
 Live extraction: copy `.env.example` to `.env` (git-ignored, loaded by the CLI) or `export`
-`ANTHROPIC_API_KEY`, then run without `--mock`. API/network failures are isolated per document
+`ANTHROPIC_API_KEY`, then run without `--mock`. Set `PIPELINE_LLM_PROVIDER=gemini` plus `GEMINI_API_KEY`
+and `GEMINI_MODEL` to use Gemini instead (needs `pip install google-genai` on Python >= 3.11; it is not in
+`requirements.txt` because CI runs on 3.9). A failed Gemini call is `EXTRACTION_FAILED`, never mock output.
+API/network failures are isolated per document
 (routed as `EXTRACTION_FAILED`); `temperature=0` is retried without if a model rejects it.
 
-**Data privacy:** in live mode the full invoice text is sent to the Anthropic API. Use `--mock`
+**Data privacy:** in live mode the full invoice text is sent to the chosen provider's API (Anthropic or Gemini). Use `--mock`
 or redact sensitive documents first. The sample data is synthetic.
 
 Outputs in `output/` (git-ignored): `approved/*.json` (ERP payloads), `exceptions/*.md|json`

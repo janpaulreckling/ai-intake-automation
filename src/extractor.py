@@ -155,9 +155,50 @@ Invoice text:
 ---"""
 
 
+def _call_gemini(prompt: str) -> str:
+    """One Gemini call (google-genai, Interactions API, same request shape as DealDesk).
+    Any failure becomes ExtractionError; a failed live call is never replaced by mock output.
+    The API key is removed from every error message."""
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    model = os.environ.get("GEMINI_MODEL", "").strip()
+    if not key:
+        raise ExtractionError("GEMINI_API_KEY not set (use --mock for offline mode)")
+    if not model:
+        raise ExtractionError("GEMINI_MODEL not set (see .env.example)")
+    try:
+        from google import genai  # lazy: only needed for PIPELINE_LLM_PROVIDER=gemini
+    except ImportError as exc:
+        raise ExtractionError("google-genai is not installed (pip install google-genai, Python >= 3.11)") from exc
+    try:
+        client = genai.Client(api_key=key)
+        result = client.interactions.create(
+            model=model,
+            input=prompt,
+            response_format={"type": "text", "mime_type": "application/json",
+                             "schema": Invoice.model_json_schema()},
+            timeout=90.0,
+        )
+    except Exception as exc:  # noqa: BLE001 - SDK/network errors: surface, never fall back to mock
+        raise ExtractionError(f"Gemini call failed: {type(exc).__name__}: "
+                              f"{str(exc).replace(key, '***')}") from None
+    status = str(getattr(result, "status", "") or "")
+    if status != "completed":
+        raise ExtractionError(f"Gemini interaction status {status or 'unknown'}")
+    text = getattr(result, "output_text", None)
+    if not text:
+        raise ExtractionError("Gemini returned empty output")
+    return text
+
+
 def _call_llm(prompt: str) -> str:  # isolated so tests can stub it
-    """One API call. Any API/network failure becomes ExtractionError so one bad document
-    is routed to review instead of aborting the whole batch."""
+    """One API call, to the provider named by PIPELINE_LLM_PROVIDER (default: anthropic).
+    Any API/network failure becomes ExtractionError so one bad document is routed to review
+    instead of aborting the whole batch."""
+    provider = os.environ.get("PIPELINE_LLM_PROVIDER", "anthropic").strip().lower()
+    if provider == "gemini":
+        return _call_gemini(prompt)
+    if provider != "anthropic":
+        raise ExtractionError(f"unknown PIPELINE_LLM_PROVIDER {provider!r} (use anthropic or gemini)")
     if not os.environ.get("ANTHROPIC_API_KEY"):
         raise ExtractionError("ANTHROPIC_API_KEY not set (use --mock for offline mode)")
     import anthropic  # lazy: not needed in mock mode

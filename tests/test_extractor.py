@@ -307,3 +307,78 @@ def test_dotted_number_literal_from_llm_reply_goes_to_review(monkeypatch):
     monkeypatch.setattr(extractor, "_call_llm", lambda p: _invoice_json("1.200"))
     with pytest.raises(ExtractionError, match="dotted amount"):
         extract_invoice("x", mock=False)
+
+
+# ---- Gemini provider (PIPELINE_LLM_PROVIDER=gemini), SDK replaced by a stub ----------------
+def _fake_genai(monkeypatch, interactions_create):
+    import sys
+    import types
+
+    class Client:
+        def __init__(self, api_key):
+            self.api_key = api_key
+            self.interactions = types.SimpleNamespace(create=interactions_create)
+
+    google = types.ModuleType("google")
+    genai = types.ModuleType("google.genai")
+    genai.Client = Client
+    google.genai = genai
+    monkeypatch.setitem(sys.modules, "google", google)
+    monkeypatch.setitem(sys.modules, "google.genai", genai)
+    monkeypatch.setenv("PIPELINE_LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("GEMINI_API_KEY", "FAKE-KEY-for-tests-123")
+    monkeypatch.setenv("GEMINI_MODEL", "test-model")
+
+
+_VALID_INVOICE = (
+    '{"invoice_id": "INV-G1", "vendor": "V", "po_number": "PO-1", "invoice_date": "2026-01-01",'
+    ' "currency": "USD", "line_items": [{"sku": "A", "quantity": 2, "unit_price": 12.5,'
+    ' "line_total": 25}], "subtotal": 25, "tax_amount": 0, "total": 25}')
+
+
+def test_gemini_request_shape_and_output(monkeypatch):
+    seen = {}
+
+    def create(**kw):
+        seen.update(kw)
+        return types.SimpleNamespace(status="completed", output_text=_VALID_INVOICE)
+    import types
+    _fake_genai(monkeypatch, create)
+    inv = extract_invoice("x", mock=False)
+    assert inv.invoice_id == "INV-G1"
+    assert seen["model"] == "test-model"
+    assert seen["response_format"]["mime_type"] == "application/json"
+    assert "properties" in seen["response_format"]["schema"]
+    assert "temperature" not in seen  # Gemini 4 ignores sampling parameters; none are sent
+
+
+def test_gemini_non_completed_status_is_extraction_error_not_mock(monkeypatch):
+    import types
+    _fake_genai(monkeypatch, lambda **kw: types.SimpleNamespace(status="failed", output_text=""))
+    with pytest.raises(ExtractionError, match="status failed"):
+        extractor._call_llm("p")
+
+
+def test_gemini_error_message_never_contains_key(monkeypatch):
+    import types
+
+    def boom(**kw):
+        raise RuntimeError("bad request for key FAKE-KEY-for-tests-123")
+    _fake_genai(monkeypatch, boom)
+    with pytest.raises(ExtractionError) as info:
+        extractor._call_llm("p")
+    assert "FAKE-KEY-for-tests-123" not in str(info.value) and "***" in str(info.value)
+
+
+def test_gemini_missing_key_is_config_error(monkeypatch):
+    import types
+    _fake_genai(monkeypatch, lambda **kw: types.SimpleNamespace(status="completed", output_text="{}"))
+    monkeypatch.delenv("GEMINI_API_KEY")
+    with pytest.raises(ExtractionError, match="GEMINI_API_KEY not set"):
+        extractor._call_llm("p")
+
+
+def test_unknown_provider_is_rejected(monkeypatch):
+    monkeypatch.setenv("PIPELINE_LLM_PROVIDER", "openai")
+    with pytest.raises(ExtractionError, match="unknown PIPELINE_LLM_PROVIDER"):
+        extractor._call_llm("p")
