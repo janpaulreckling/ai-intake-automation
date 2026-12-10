@@ -50,7 +50,7 @@ instead of being guessed.
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m src.generate_data      # (re)create sample docs + PO/receipt ledger
 .venv/bin/python -m src.main --mock        # full pipeline, no API key
-.venv/bin/python -m pytest                 # 93 tests, offline
+.venv/bin/python -m pytest                 # 98 tests, offline
 .venv/bin/python -m src.build_demo         # render docs/index.html (static demo) from output/summary.json
 ```
 
@@ -84,6 +84,23 @@ Outputs in `output/` (git-ignored): `approved/*.json` (ERP payloads), `exception
 | Auto-approved (incl. one 1.33% price delta inside tolerance) | 3 |
 | Needs review: price variance, qty mismatch, missing PO, PO not found, tax error, 2x duplicate (one also re-bills received qty) | 7 |
 
+## Larger sample: 120 public Northwind invoices
+
+`data/northwind_sample/` holds 120 invoices converted from the public
+[AyoubChLin/CompanyDocuments](https://huggingface.co/datasets/AyoubChLin/CompanyDocuments)
+dataset (Apache-2.0; synthetic, derived from the Northwind sample database). The converter is
+`scripts/northwind_to_pipeline.py`. It needs `pyarrow`, which is not a project dependency.
+
+The source has no purchase orders and no goods receipts. The converter therefore writes them from
+the invoice lines, so a clean invoice matches exactly. It then injects three labelled defects by
+position: a 5% PO price gap (`PRICE_VARIANCE`), one unit less received (`QTY_EXCEEDS_RECEIPT`),
+and a missing PO reference (`MISSING_PO`). `expected.csv` lists the label for every file.
+`tests/test_northwind_sample.py` checks that the pipeline flags exactly those labels.
+
+On the full 830-invoice set the pipeline matched every label: 678 clean invoices auto-approved, and
+69 price, 55 quantity and 28 PO defects flagged, with no false positives. This shows the matching
+logic on clean text. It does not show OCR robustness: the source is plain text, not scanned PDFs.
+
 ## Time saved / error reduction
 
 Straight-through rate on the sample set is 30% by design (edge cases are over-represented).
@@ -100,6 +117,7 @@ a tired reviewer skips (duplicates, 2% price drift, tax footing) are never skipp
 data/raw_docs/        mock OCR invoices      src/extractor.py   LLM + --mock extraction
 data/reference_po.csv PO + goods receipts    src/validator.py   3-way match rules engine
 data/invoice_history.csv paid invoices       src/router.py      ERP payloads + tickets
+data/northwind_sample/ 120 public invoices scripts/northwind_to_pipeline.py  converter (dev only)
 src/generate_data.py  sample generator       src/pipeline.py    orchestration + audit log
 tests/                pytest suite           src/main.py        CLI
 ```

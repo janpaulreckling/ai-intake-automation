@@ -1,0 +1,321 @@
+po_number,vendor,sku,description,ordered_qty,unit_price,received_qty,currency
+PO-10248,Northwind Traders,NW-11,Queso Cabrales,12,14.00,12,USD
+PO-10248,Northwind Traders,NW-42,Singaporean Hokkien Fried Mee,10,9.80,10,USD
+PO-10248,Northwind Traders,NW-72,Mozzarella di Giovanni,5,34.80,5,USD
+PO-10249,Northwind Traders,NW-14,Tofu,9,18.60,9,USD
+PO-10249,Northwind Traders,NW-51,Manjimup Dried Apples,40,42.40,40,USD
+PO-10250,Northwind Traders,NW-41,Jack's New England Clam Chowder,10,7.70,10,USD
+PO-10250,Northwind Traders,NW-51,Manjimup Dried Apples,35,42.40,35,USD
+PO-10250,Northwind Traders,NW-65,Louisiana Fiery Hot Pepper Sauce,15,16.80,15,USD
+PO-10251,Northwind Traders,NW-22,Gustaf's Knäckebröd,6,16.80,6,USD
+PO-10251,Northwind Traders,NW-57,Ravioli Angelo,15,15.60,15,USD
+PO-10251,Northwind Traders,NW-65,Louisiana Fiery Hot Pepper Sauce,20,16.80,20,USD
+PO-10252,Northwind Traders,NW-20,Sir Rodney's Marmalade,40,64.80,40,USD
+PO-10252,Northwind Traders,NW-33,Geitost,25,2.00,25,USD
+PO-10252,Northwind Traders,NW-60,Camembert Pierrot,40,27.20,40,USD
+PO-10253,Northwind Traders,NW-31,Gorgonzola Telino,20,10.50,20,USD
+PO-10253,Northwind Traders,NW-39,Chartreuse verte,42,15.12,42,USD
+PO-10253,Northwind Traders,NW-49,Maxilaku,40,16.80,40,USD
+PO-10254,Northwind Traders,NW-24,Guaraná Fantástica,15,3.60,15,USD
+PO-10254,Northwind Traders,NW-55,Pâté chinois,21,19.20,21,USD
+PO-10254,Northwind Traders,NW-74,Longlife Tofu,21,8.00,21,USD
+PO-10255,Northwind Traders,NW-2,Chang,20,15.20,19,USD
+PO-10255,Northwind Traders,NW-16,Pavlova,35,13.90,34,USD
+PO-10255,Northwind Traders,NW-36,Inlagd Sill,25,15.20,24,USD
+PO-10255,Northwind Traders,NW-59,Raclette Courdavault,30,44.00,29,USD
+PO-10256,Northwind Traders,NW-53,Perth Pasties,15,26.20,15,USD
+PO-10256,Northwind Traders,NW-77,Original Frankfurter grüne Soße,12,10.40,12,USD
+PO-10257,Northwind Traders,NW-27,Schoggi Schokolade,25,35.10,25,USD
+PO-10257,Northwind Traders,NW-39,Chartreuse verte,6,14.40,6,USD
+PO-10257,Northwind Traders,NW-77,Original Frankfurter grüne Soße,15,10.40,15,USD
+PO-10258,Northwind Traders,NW-2,Chang,50,15.20,50,USD
+PO-10258,Northwind Traders,NW-5,Chef Anton's Gumbo Mix,65,17.00,65,USD
+PO-10258,Northwind Traders,NW-32,Mascarpone Fabioli,6,25.60,6,USD
+PO-10259,Northwind Traders,NW-21,Sir Rodney's Scones,10,8.00,10,USD
+PO-10259,Northwind Traders,NW-37,Gravad lax,1,20.80,1,USD
+PO-10260,Northwind Traders,NW-41,Jack's New England Clam Chowder,16,7.70,16,USD
+PO-10260,Northwind Traders,NW-57,Ravioli Angelo,50,15.60,50,USD
+PO-10260,Northwind Traders,NW-62,Tarte au sucre,15,39.40,15,USD
+PO-10260,Northwind Traders,NW-70,Outback Lager,21,12.00,21,USD
+PO-10261,Northwind Traders,NW-21,Sir Rodney's Scones,20,8.00,20,USD
+PO-10261,Northwind Traders,NW-35,Steeleye Stout,20,14.40,20,USD
+PO-10262,Northwind Traders,NW-5,Chef Anton's Gumbo Mix,12,17.00,12,USD
+PO-10262,Northwind Traders,NW-7,Uncle Bob's Organic Dried Pears,15,24.00,15,USD
+PO-10262,Northwind Traders,NW-56,Gnocchi di nonna Alice,2,30.40,2,USD
+PO-10263,Northwind Traders,NW-16,Pavlova,60,13.90,60,USD
+PO-10263,Northwind Traders,NW-24,Guaraná Fantástica,28,3.60,28,USD
+PO-10263,Northwind Traders,NW-30,Nord-Ost Matjeshering,60,20.70,60,USD
+PO-10263,Northwind Traders,NW-74,Longlife Tofu,36,8.00,36,USD
+PO-10264,Northwind Traders,NW-2,Chang,35,15.20,35,USD
+PO-10264,Northwind Traders,NW-41,Jack's New England Clam Chowder,25,7.70,25,USD
+PO-10265,Northwind Traders,NW-17,Alice Mutton,30,32.76,30,USD
+PO-10265,Northwind Traders,NW-70,Outback Lager,20,12.60,20,USD
+PO-10266,Northwind Traders,NW-12,Queso Manchego La Pastora,12,30.40,12,USD
+PO-10267,Northwind Traders,NW-40,Boston Crab Meat,50,14.70,50,USD
+PO-10267,Northwind Traders,NW-59,Raclette Courdavault,70,44.00,70,USD
+PO-10267,Northwind Traders,NW-76,Lakkalikööri,15,14.40,15,USD
+PO-10268,Northwind Traders,NW-29,Thüringer Rostbratwurst,10,99.00,10,USD
+PO-10268,Northwind Traders,NW-72,Mozzarella di Giovanni,4,27.80,4,USD
+PO-10269,Northwind Traders,NW-33,Geitost,60,2.00,60,USD
+PO-10269,Northwind Traders,NW-72,Mozzarella di Giovanni,20,27.80,20,USD
+PO-10270,Northwind Traders,NW-36,Inlagd Sill,30,15.20,29,USD
+PO-10270,Northwind Traders,NW-43,Ipoh Coffee,25,36.80,24,USD
+PO-10271,Northwind Traders,NW-33,Geitost,24,2.00,24,USD
+PO-10272,Northwind Traders,NW-20,Sir Rodney's Marmalade,6,64.80,6,USD
+PO-10272,Northwind Traders,NW-31,Gorgonzola Telino,40,10.00,40,USD
+PO-10272,Northwind Traders,NW-72,Mozzarella di Giovanni,24,27.80,24,USD
+PO-10273,Northwind Traders,NW-10,Ikura,24,24.80,24,USD
+PO-10273,Northwind Traders,NW-31,Gorgonzola Telino,15,10.00,15,USD
+PO-10273,Northwind Traders,NW-33,Geitost,20,2.00,20,USD
+PO-10273,Northwind Traders,NW-40,Boston Crab Meat,60,14.70,60,USD
+PO-10273,Northwind Traders,NW-76,Lakkalikööri,33,14.40,33,USD
+PO-10274,Northwind Traders,NW-71,Flotemysost,20,17.20,20,USD
+PO-10274,Northwind Traders,NW-72,Mozzarella di Giovanni,7,27.80,7,USD
+PO-10275,Northwind Traders,NW-24,Guaraná Fantástica,12,3.60,12,USD
+PO-10275,Northwind Traders,NW-59,Raclette Courdavault,6,44.00,6,USD
+PO-10276,Northwind Traders,NW-10,Ikura,15,24.80,15,USD
+PO-10276,Northwind Traders,NW-13,Konbu,10,4.80,10,USD
+PO-10277,Northwind Traders,NW-28,Rössle Sauerkraut,20,38.22,20,USD
+PO-10277,Northwind Traders,NW-62,Tarte au sucre,12,41.37,12,USD
+PO-10278,Northwind Traders,NW-44,Gula Malacca,16,15.50,16,USD
+PO-10278,Northwind Traders,NW-59,Raclette Courdavault,15,44.00,15,USD
+PO-10278,Northwind Traders,NW-63,Vegie-spread,8,35.10,8,USD
+PO-10278,Northwind Traders,NW-73,Röd Kaviar,25,12.00,25,USD
+PO-10279,Northwind Traders,NW-17,Alice Mutton,15,31.20,15,USD
+PO-10280,Northwind Traders,NW-24,Guaraná Fantástica,12,3.60,12,USD
+PO-10280,Northwind Traders,NW-55,Pâté chinois,20,19.20,20,USD
+PO-10280,Northwind Traders,NW-75,Rhönbräu Klosterbier,30,6.20,30,USD
+PO-10281,Northwind Traders,NW-19,Teatime Chocolate Biscuits,1,7.30,1,USD
+PO-10281,Northwind Traders,NW-24,Guaraná Fantástica,6,3.60,6,USD
+PO-10281,Northwind Traders,NW-35,Steeleye Stout,4,14.40,4,USD
+PO-10282,Northwind Traders,NW-30,Nord-Ost Matjeshering,6,20.70,6,USD
+PO-10282,Northwind Traders,NW-57,Ravioli Angelo,2,15.60,2,USD
+PO-10283,Northwind Traders,NW-15,Genen Shouyu,20,12.40,20,USD
+PO-10283,Northwind Traders,NW-19,Teatime Chocolate Biscuits,18,7.30,18,USD
+PO-10283,Northwind Traders,NW-60,Camembert Pierrot,35,27.20,35,USD
+PO-10283,Northwind Traders,NW-72,Mozzarella di Giovanni,3,27.80,3,USD
+PO-10284,Northwind Traders,NW-27,Schoggi Schokolade,15,35.10,15,USD
+PO-10284,Northwind Traders,NW-44,Gula Malacca,21,15.50,21,USD
+PO-10284,Northwind Traders,NW-60,Camembert Pierrot,20,27.20,20,USD
+PO-10284,Northwind Traders,NW-67,Laughing Lumberjack Lager,5,11.20,5,USD
+PO-10285,Northwind Traders,NW-1,Chai,45,14.40,44,USD
+PO-10285,Northwind Traders,NW-40,Boston Crab Meat,40,14.70,39,USD
+PO-10285,Northwind Traders,NW-53,Perth Pasties,36,26.20,35,USD
+PO-10286,Northwind Traders,NW-35,Steeleye Stout,100,14.40,100,USD
+PO-10286,Northwind Traders,NW-62,Tarte au sucre,40,39.40,40,USD
+PO-10287,Northwind Traders,NW-16,Pavlova,40,13.90,40,USD
+PO-10287,Northwind Traders,NW-34,Sasquatch Ale,20,11.20,20,USD
+PO-10287,Northwind Traders,NW-46,Spegesild,15,9.60,15,USD
+PO-10288,Northwind Traders,NW-54,Tourtière,10,5.90,10,USD
+PO-10288,Northwind Traders,NW-68,Scottish Longbreads,3,10.00,3,USD
+PO-10289,Northwind Traders,NW-3,Aniseed Syrup,30,8.40,30,USD
+PO-10289,Northwind Traders,NW-64,Wimmers gute Semmelknödel,9,27.93,9,USD
+PO-10290,Northwind Traders,NW-5,Chef Anton's Gumbo Mix,20,17.00,20,USD
+PO-10290,Northwind Traders,NW-29,Thüringer Rostbratwurst,15,99.00,15,USD
+PO-10290,Northwind Traders,NW-49,Maxilaku,15,16.00,15,USD
+PO-10290,Northwind Traders,NW-77,Original Frankfurter grüne Soße,10,10.40,10,USD
+PO-10291,Northwind Traders,NW-13,Konbu,20,4.80,20,USD
+PO-10291,Northwind Traders,NW-44,Gula Malacca,24,15.50,24,USD
+PO-10291,Northwind Traders,NW-51,Manjimup Dried Apples,2,42.40,2,USD
+PO-10292,Northwind Traders,NW-20,Sir Rodney's Marmalade,20,64.80,20,USD
+PO-10293,Northwind Traders,NW-18,Carnarvon Tigers,12,50.00,12,USD
+PO-10293,Northwind Traders,NW-24,Guaraná Fantástica,10,3.60,10,USD
+PO-10293,Northwind Traders,NW-63,Vegie-spread,5,35.10,5,USD
+PO-10293,Northwind Traders,NW-75,Rhönbräu Klosterbier,6,6.20,6,USD
+PO-10294,Northwind Traders,NW-1,Chai,18,14.40,18,USD
+PO-10294,Northwind Traders,NW-17,Alice Mutton,15,31.20,15,USD
+PO-10294,Northwind Traders,NW-43,Ipoh Coffee,15,36.80,15,USD
+PO-10294,Northwind Traders,NW-60,Camembert Pierrot,21,27.20,21,USD
+PO-10294,Northwind Traders,NW-75,Rhönbräu Klosterbier,6,6.20,6,USD
+PO-10295,Northwind Traders,NW-56,Gnocchi di nonna Alice,4,30.40,4,USD
+PO-10296,Northwind Traders,NW-11,Queso Cabrales,12,16.80,12,USD
+PO-10296,Northwind Traders,NW-16,Pavlova,30,13.90,30,USD
+PO-10296,Northwind Traders,NW-69,Gudbrandsdalsost,15,28.80,15,USD
+PO-10297,Northwind Traders,NW-39,Chartreuse verte,60,14.40,60,USD
+PO-10297,Northwind Traders,NW-72,Mozzarella di Giovanni,20,27.80,20,USD
+PO-10298,Northwind Traders,NW-2,Chang,40,15.20,40,USD
+PO-10298,Northwind Traders,NW-36,Inlagd Sill,40,15.20,40,USD
+PO-10298,Northwind Traders,NW-59,Raclette Courdavault,30,44.00,30,USD
+PO-10298,Northwind Traders,NW-62,Tarte au sucre,15,39.40,15,USD
+PO-10299,Northwind Traders,NW-19,Teatime Chocolate Biscuits,15,7.30,15,USD
+PO-10299,Northwind Traders,NW-70,Outback Lager,20,12.00,20,USD
+PO-10300,Northwind Traders,NW-66,Louisiana Hot Spiced Okra,30,13.60,29,USD
+PO-10300,Northwind Traders,NW-68,Scottish Longbreads,20,10.00,19,USD
+PO-10301,Northwind Traders,NW-40,Boston Crab Meat,10,15.44,10,USD
+PO-10301,Northwind Traders,NW-56,Gnocchi di nonna Alice,20,31.92,20,USD
+PO-10302,Northwind Traders,NW-17,Alice Mutton,40,31.20,40,USD
+PO-10302,Northwind Traders,NW-28,Rössle Sauerkraut,28,36.40,28,USD
+PO-10302,Northwind Traders,NW-43,Ipoh Coffee,12,36.80,12,USD
+PO-10303,Northwind Traders,NW-40,Boston Crab Meat,40,14.70,40,USD
+PO-10303,Northwind Traders,NW-65,Louisiana Fiery Hot Pepper Sauce,30,16.80,30,USD
+PO-10303,Northwind Traders,NW-68,Scottish Longbreads,15,10.00,15,USD
+PO-10304,Northwind Traders,NW-49,Maxilaku,30,16.00,30,USD
+PO-10304,Northwind Traders,NW-59,Raclette Courdavault,10,44.00,10,USD
+PO-10304,Northwind Traders,NW-71,Flotemysost,2,17.20,2,USD
+PO-10305,Northwind Traders,NW-18,Carnarvon Tigers,25,50.00,25,USD
+PO-10305,Northwind Traders,NW-29,Thüringer Rostbratwurst,25,99.00,25,USD
+PO-10305,Northwind Traders,NW-39,Chartreuse verte,30,14.40,30,USD
+PO-10306,Northwind Traders,NW-30,Nord-Ost Matjeshering,10,20.70,10,USD
+PO-10306,Northwind Traders,NW-53,Perth Pasties,10,26.20,10,USD
+PO-10306,Northwind Traders,NW-54,Tourtière,5,5.90,5,USD
+PO-10307,Northwind Traders,NW-62,Tarte au sucre,10,39.40,10,USD
+PO-10307,Northwind Traders,NW-68,Scottish Longbreads,3,10.00,3,USD
+PO-10308,Northwind Traders,NW-69,Gudbrandsdalsost,1,28.80,1,USD
+PO-10308,Northwind Traders,NW-70,Outback Lager,5,12.00,5,USD
+PO-10309,Northwind Traders,NW-4,Chef Anton's Cajun Seasoning,20,17.60,20,USD
+PO-10309,Northwind Traders,NW-6,Grandma's Boysenberry Spread,30,20.00,30,USD
+PO-10309,Northwind Traders,NW-42,Singaporean Hokkien Fried Mee,2,11.20,2,USD
+PO-10309,Northwind Traders,NW-43,Ipoh Coffee,20,36.80,20,USD
+PO-10309,Northwind Traders,NW-71,Flotemysost,3,17.20,3,USD
+PO-10310,Northwind Traders,NW-16,Pavlova,10,13.90,10,USD
+PO-10310,Northwind Traders,NW-62,Tarte au sucre,5,39.40,5,USD
+PO-10311,Northwind Traders,NW-42,Singaporean Hokkien Fried Mee,6,11.20,6,USD
+PO-10311,Northwind Traders,NW-69,Gudbrandsdalsost,7,28.80,7,USD
+PO-10312,Northwind Traders,NW-28,Rössle Sauerkraut,4,36.40,4,USD
+PO-10312,Northwind Traders,NW-43,Ipoh Coffee,24,36.80,24,USD
+PO-10312,Northwind Traders,NW-53,Perth Pasties,20,26.20,20,USD
+PO-10312,Northwind Traders,NW-75,Rhönbräu Klosterbier,10,6.20,10,USD
+PO-10313,Northwind Traders,NW-36,Inlagd Sill,12,15.96,12,USD
+PO-10314,Northwind Traders,NW-32,Mascarpone Fabioli,40,25.60,40,USD
+PO-10314,Northwind Traders,NW-58,Escargots de Bourgogne,30,10.60,30,USD
+PO-10314,Northwind Traders,NW-62,Tarte au sucre,25,39.40,25,USD
+PO-10315,Northwind Traders,NW-34,Sasquatch Ale,14,11.20,13,USD
+PO-10315,Northwind Traders,NW-70,Outback Lager,30,12.00,29,USD
+PO-10316,Northwind Traders,NW-41,Jack's New England Clam Chowder,10,7.70,10,USD
+PO-10316,Northwind Traders,NW-62,Tarte au sucre,70,39.40,70,USD
+PO-10317,Northwind Traders,NW-1,Chai,20,14.40,20,USD
+PO-10318,Northwind Traders,NW-41,Jack's New England Clam Chowder,20,7.70,20,USD
+PO-10318,Northwind Traders,NW-76,Lakkalikööri,6,14.40,6,USD
+PO-10319,Northwind Traders,NW-17,Alice Mutton,8,31.20,8,USD
+PO-10319,Northwind Traders,NW-28,Rössle Sauerkraut,14,36.40,14,USD
+PO-10319,Northwind Traders,NW-76,Lakkalikööri,30,14.40,30,USD
+PO-10320,Northwind Traders,NW-71,Flotemysost,30,17.20,30,USD
+PO-10321,Northwind Traders,NW-35,Steeleye Stout,10,14.40,10,USD
+PO-10322,Northwind Traders,NW-52,Filo Mix,20,5.60,20,USD
+PO-10323,Northwind Traders,NW-15,Genen Shouyu,5,12.40,5,USD
+PO-10323,Northwind Traders,NW-25,NuNuCa Nuß-Nougat-Creme,4,11.20,4,USD
+PO-10323,Northwind Traders,NW-39,Chartreuse verte,4,14.40,4,USD
+PO-10324,Northwind Traders,NW-16,Pavlova,21,13.90,21,USD
+PO-10324,Northwind Traders,NW-35,Steeleye Stout,70,14.40,70,USD
+PO-10324,Northwind Traders,NW-46,Spegesild,30,9.60,30,USD
+PO-10324,Northwind Traders,NW-59,Raclette Courdavault,40,44.00,40,USD
+PO-10324,Northwind Traders,NW-63,Vegie-spread,80,35.10,80,USD
+PO-10325,Northwind Traders,NW-6,Grandma's Boysenberry Spread,6,21.00,6,USD
+PO-10325,Northwind Traders,NW-13,Konbu,12,5.04,12,USD
+PO-10325,Northwind Traders,NW-14,Tofu,9,19.53,9,USD
+PO-10325,Northwind Traders,NW-31,Gorgonzola Telino,4,10.50,4,USD
+PO-10325,Northwind Traders,NW-72,Mozzarella di Giovanni,40,29.19,40,USD
+PO-10326,Northwind Traders,NW-4,Chef Anton's Cajun Seasoning,24,17.60,24,USD
+PO-10326,Northwind Traders,NW-57,Ravioli Angelo,16,15.60,16,USD
+PO-10326,Northwind Traders,NW-75,Rhönbräu Klosterbier,50,6.20,50,USD
+PO-10327,Northwind Traders,NW-2,Chang,25,15.20,25,USD
+PO-10327,Northwind Traders,NW-11,Queso Cabrales,50,16.80,50,USD
+PO-10327,Northwind Traders,NW-30,Nord-Ost Matjeshering,35,20.70,35,USD
+PO-10327,Northwind Traders,NW-58,Escargots de Bourgogne,30,10.60,30,USD
+PO-10328,Northwind Traders,NW-59,Raclette Courdavault,9,44.00,9,USD
+PO-10328,Northwind Traders,NW-65,Louisiana Fiery Hot Pepper Sauce,40,16.80,40,USD
+PO-10328,Northwind Traders,NW-68,Scottish Longbreads,10,10.00,10,USD
+PO-10329,Northwind Traders,NW-19,Teatime Chocolate Biscuits,10,7.30,10,USD
+PO-10329,Northwind Traders,NW-30,Nord-Ost Matjeshering,8,20.70,8,USD
+PO-10329,Northwind Traders,NW-38,Côte de Blaye,20,210.80,20,USD
+PO-10329,Northwind Traders,NW-56,Gnocchi di nonna Alice,12,30.40,12,USD
+PO-10330,Northwind Traders,NW-26,Gumbär Gummibärchen,50,24.90,49,USD
+PO-10330,Northwind Traders,NW-72,Mozzarella di Giovanni,25,27.80,24,USD
+PO-10331,Northwind Traders,NW-54,Tourtière,15,5.90,15,USD
+PO-10332,Northwind Traders,NW-18,Carnarvon Tigers,40,50.00,40,USD
+PO-10332,Northwind Traders,NW-42,Singaporean Hokkien Fried Mee,10,11.20,10,USD
+PO-10332,Northwind Traders,NW-47,Zaanse koeken,16,7.60,16,USD
+PO-10333,Northwind Traders,NW-14,Tofu,10,18.60,10,USD
+PO-10333,Northwind Traders,NW-21,Sir Rodney's Scones,10,8.00,10,USD
+PO-10333,Northwind Traders,NW-71,Flotemysost,40,17.20,40,USD
+PO-10334,Northwind Traders,NW-52,Filo Mix,8,5.60,8,USD
+PO-10334,Northwind Traders,NW-68,Scottish Longbreads,10,10.00,10,USD
+PO-10335,Northwind Traders,NW-2,Chang,7,15.20,7,USD
+PO-10335,Northwind Traders,NW-31,Gorgonzola Telino,25,10.00,25,USD
+PO-10335,Northwind Traders,NW-32,Mascarpone Fabioli,6,25.60,6,USD
+PO-10335,Northwind Traders,NW-51,Manjimup Dried Apples,48,42.40,48,USD
+PO-10336,Northwind Traders,NW-4,Chef Anton's Cajun Seasoning,18,17.60,18,USD
+PO-10337,Northwind Traders,NW-23,Tunnbröd,40,7.56,40,USD
+PO-10337,Northwind Traders,NW-26,Gumbär Gummibärchen,24,26.15,24,USD
+PO-10337,Northwind Traders,NW-36,Inlagd Sill,20,15.96,20,USD
+PO-10337,Northwind Traders,NW-37,Gravad lax,28,21.84,28,USD
+PO-10337,Northwind Traders,NW-72,Mozzarella di Giovanni,25,29.19,25,USD
+PO-10338,Northwind Traders,NW-17,Alice Mutton,20,31.20,20,USD
+PO-10338,Northwind Traders,NW-30,Nord-Ost Matjeshering,15,20.70,15,USD
+PO-10339,Northwind Traders,NW-4,Chef Anton's Cajun Seasoning,10,17.60,10,USD
+PO-10339,Northwind Traders,NW-17,Alice Mutton,70,31.20,70,USD
+PO-10339,Northwind Traders,NW-62,Tarte au sucre,28,39.40,28,USD
+PO-10340,Northwind Traders,NW-18,Carnarvon Tigers,20,50.00,20,USD
+PO-10340,Northwind Traders,NW-41,Jack's New England Clam Chowder,12,7.70,12,USD
+PO-10340,Northwind Traders,NW-43,Ipoh Coffee,40,36.80,40,USD
+PO-10341,Northwind Traders,NW-33,Geitost,8,2.00,8,USD
+PO-10341,Northwind Traders,NW-59,Raclette Courdavault,9,44.00,9,USD
+PO-10342,Northwind Traders,NW-2,Chang,24,15.20,24,USD
+PO-10342,Northwind Traders,NW-31,Gorgonzola Telino,56,10.00,56,USD
+PO-10342,Northwind Traders,NW-36,Inlagd Sill,40,15.20,40,USD
+PO-10342,Northwind Traders,NW-55,Pâté chinois,40,19.20,40,USD
+PO-10343,Northwind Traders,NW-64,Wimmers gute Semmelknödel,50,26.60,50,USD
+PO-10343,Northwind Traders,NW-68,Scottish Longbreads,4,10.00,4,USD
+PO-10343,Northwind Traders,NW-76,Lakkalikööri,15,14.40,15,USD
+PO-10344,Northwind Traders,NW-4,Chef Anton's Cajun Seasoning,35,17.60,35,USD
+PO-10344,Northwind Traders,NW-8,Northwoods Cranberry Sauce,70,32.00,70,USD
+PO-10345,Northwind Traders,NW-8,Northwoods Cranberry Sauce,70,32.00,69,USD
+PO-10345,Northwind Traders,NW-19,Teatime Chocolate Biscuits,80,7.30,79,USD
+PO-10345,Northwind Traders,NW-42,Singaporean Hokkien Fried Mee,9,11.20,8,USD
+PO-10346,Northwind Traders,NW-17,Alice Mutton,36,31.20,36,USD
+PO-10346,Northwind Traders,NW-56,Gnocchi di nonna Alice,20,30.40,20,USD
+PO-10347,Northwind Traders,NW-25,NuNuCa Nuß-Nougat-Creme,10,11.20,10,USD
+PO-10347,Northwind Traders,NW-39,Chartreuse verte,50,14.40,50,USD
+PO-10347,Northwind Traders,NW-40,Boston Crab Meat,4,14.70,4,USD
+PO-10347,Northwind Traders,NW-75,Rhönbräu Klosterbier,6,6.20,6,USD
+PO-10348,Northwind Traders,NW-1,Chai,15,14.40,15,USD
+PO-10348,Northwind Traders,NW-23,Tunnbröd,25,7.20,25,USD
+PO-10349,Northwind Traders,NW-54,Tourtière,24,6.20,24,USD
+PO-10350,Northwind Traders,NW-50,Valkoinen suklaa,15,13.00,15,USD
+PO-10350,Northwind Traders,NW-69,Gudbrandsdalsost,18,28.80,18,USD
+PO-10351,Northwind Traders,NW-38,Côte de Blaye,20,210.80,20,USD
+PO-10351,Northwind Traders,NW-41,Jack's New England Clam Chowder,13,7.70,13,USD
+PO-10351,Northwind Traders,NW-44,Gula Malacca,77,15.50,77,USD
+PO-10351,Northwind Traders,NW-65,Louisiana Fiery Hot Pepper Sauce,10,16.80,10,USD
+PO-10352,Northwind Traders,NW-24,Guaraná Fantástica,10,3.60,10,USD
+PO-10352,Northwind Traders,NW-54,Tourtière,20,5.90,20,USD
+PO-10353,Northwind Traders,NW-11,Queso Cabrales,12,16.80,12,USD
+PO-10353,Northwind Traders,NW-38,Côte de Blaye,50,210.80,50,USD
+PO-10354,Northwind Traders,NW-1,Chai,12,14.40,12,USD
+PO-10354,Northwind Traders,NW-29,Thüringer Rostbratwurst,4,99.00,4,USD
+PO-10355,Northwind Traders,NW-24,Guaraná Fantástica,25,3.60,25,USD
+PO-10355,Northwind Traders,NW-57,Ravioli Angelo,25,15.60,25,USD
+PO-10356,Northwind Traders,NW-31,Gorgonzola Telino,30,10.00,30,USD
+PO-10356,Northwind Traders,NW-55,Pâté chinois,12,19.20,12,USD
+PO-10356,Northwind Traders,NW-69,Gudbrandsdalsost,20,28.80,20,USD
+PO-10357,Northwind Traders,NW-10,Ikura,30,24.80,30,USD
+PO-10357,Northwind Traders,NW-26,Gumbär Gummibärchen,16,24.90,16,USD
+PO-10357,Northwind Traders,NW-60,Camembert Pierrot,8,27.20,8,USD
+PO-10358,Northwind Traders,NW-24,Guaraná Fantástica,10,3.60,10,USD
+PO-10358,Northwind Traders,NW-34,Sasquatch Ale,10,11.20,10,USD
+PO-10358,Northwind Traders,NW-36,Inlagd Sill,20,15.20,20,USD
+PO-10359,Northwind Traders,NW-16,Pavlova,56,13.90,56,USD
+PO-10359,Northwind Traders,NW-31,Gorgonzola Telino,70,10.00,70,USD
+PO-10359,Northwind Traders,NW-60,Camembert Pierrot,80,27.20,80,USD
+PO-10360,Northwind Traders,NW-28,Rössle Sauerkraut,30,36.40,29,USD
+PO-10360,Northwind Traders,NW-29,Thüringer Rostbratwurst,35,99.00,34,USD
+PO-10360,Northwind Traders,NW-38,Côte de Blaye,10,210.80,9,USD
+PO-10360,Northwind Traders,NW-49,Maxilaku,35,16.00,34,USD
+PO-10360,Northwind Traders,NW-54,Tourtière,28,5.90,27,USD
+PO-10361,Northwind Traders,NW-39,Chartreuse verte,54,15.12,54,USD
+PO-10361,Northwind Traders,NW-60,Camembert Pierrot,55,28.56,55,USD
+PO-10362,Northwind Traders,NW-25,NuNuCa Nuß-Nougat-Creme,50,11.20,50,USD
+PO-10362,Northwind Traders,NW-51,Manjimup Dried Apples,20,42.40,20,USD
+PO-10362,Northwind Traders,NW-54,Tourtière,24,5.90,24,USD
+PO-10363,Northwind Traders,NW-31,Gorgonzola Telino,20,10.00,20,USD
+PO-10363,Northwind Traders,NW-75,Rhönbräu Klosterbier,12,6.20,12,USD
+PO-10363,Northwind Traders,NW-76,Lakkalikööri,12,14.40,12,USD
+PO-10364,Northwind Traders,NW-69,Gudbrandsdalsost,30,28.80,30,USD
+PO-10364,Northwind Traders,NW-71,Flotemysost,5,17.20,5,USD
+PO-10365,Northwind Traders,NW-11,Queso Cabrales,24,16.80,24,USD
+PO-10366,Northwind Traders,NW-65,Louisiana Fiery Hot Pepper Sauce,5,16.80,5,USD
+PO-10366,Northwind Traders,NW-77,Original Frankfurter grüne Soße,5,10.40,5,USD
+PO-10367,Northwind Traders,NW-34,Sasquatch Ale,36,11.20,36,USD
+PO-10367,Northwind Traders,NW-54,Tourtière,18,5.90,18,USD
+PO-10367,Northwind Traders,NW-65,Louisiana Fiery Hot Pepper Sauce,15,16.80,15,USD
+PO-10367,Northwind Traders,NW-77,Original Frankfurter grüne Soße,7,10.40,7,USD
