@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:  # manual start from the Actions tab or `gh workflow run ci.yml`
 
 jobs:
   test:
