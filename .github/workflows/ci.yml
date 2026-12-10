@@ -1,7 +1,6 @@
 name: CI
 on:
-  push:
-    branches: [main]
+  push:  # no branch filter: `branches: [main]` never fired in this repo
   pull_request:
   workflow_dispatch:  # manual start from the Actions tab or `gh workflow run ci.yml`
 
