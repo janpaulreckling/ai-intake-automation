@@ -104,6 +104,13 @@ On the full 830-invoice set the pipeline matched every label: 678 clean invoices
 69 price, 55 quantity and 28 PO defects flagged, with no false positives. This shows the matching
 logic on clean text. It does not show OCR robustness: the source is plain text, not scanned PDFs.
 
+## Live validation (Gemini)
+
+Run live against Gemini (`gemini-4-hydrogen`) on the 10 sample invoices: 10/10 extracted with no
+`EXTRACTION_FAILED`, and 3 auto-approved / 7 routed to review. All 10 decisions and issue codes match the
+deterministic `--mock` reference run (for example `PRICE_VARIANCE`, `MISSING_PO`, `TAX_MATH_ERROR`).
+The 103 tests pass offline on Python 3.9 and 3.12; the live run is a single run, not a benchmark.
+
 ## Time saved / error reduction
 
 Straight-through rate on the sample set is 30% by design (edge cases are over-represented).
