@@ -228,9 +228,9 @@ def _call_llm(prompt: str) -> str:  # isolated so tests can stub it
         return "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
     except ExtractionError:
         raise
-    except (anthropic.AuthenticationError, anthropic.PermissionDeniedError):
+    except (anthropic.AuthenticationError, anthropic.PermissionDeniedError) as exc:
         # A revoked or forbidden key affects every document: abort the run, don't route each to review.
-        raise
+        raise LLMAuthError(f"Anthropic rejected the API key ({type(exc).__name__}); run aborted") from None
     except Exception as exc:  # noqa: BLE001 - deliberate: isolate per-document failures
         raise ExtractionError(f"LLM call failed: {type(exc).__name__}: {exc}") from exc
 

@@ -32,6 +32,7 @@ def run_pipeline(raw_dir: Path, po_csv: Path, history_csv: Path, out_dir: Path, 
 
     for sub in ("approved", "exceptions"):  # drop stale results from a previous run
         shutil.rmtree(out_dir / sub, ignore_errors=True)
+    (out_dir / "summary.json").unlink(missing_ok=True)  # an aborted run must not leave an old summary behind
     out_dir.mkdir(parents=True, exist_ok=True)
     audit_path = out_dir / "audit_log.jsonl"
 

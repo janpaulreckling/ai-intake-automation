@@ -160,7 +160,7 @@ def test_revoked_key_aborts_instead_of_becoming_extraction_error(monkeypatch, er
     def create(**kw):
         raise getattr(holder["mod"], err)("invalid x-api-key")
     holder["mod"] = _fake_anthropic(monkeypatch, create)
-    with pytest.raises(getattr(holder["mod"], err)):  # not ExtractionError: the run must stop
+    with pytest.raises(extractor.LLMAuthError):  # not ExtractionError: the run must stop
         extractor._call_llm("p")
 
 
@@ -439,3 +439,22 @@ def test_cli_returns_2_and_reports_rejected_key(monkeypatch, tmp_path, capsys):
                                      "--output", str(tmp_path / "out")])
     assert cli.main() == 2
     assert "ABORTED" in capsys.readouterr().err
+
+
+def test_stale_summary_is_removed_when_a_run_starts(tmp_path):
+    from src.pipeline import run_pipeline
+    data = RAW.parent
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "summary.json").write_text('{"documents": 999}')  # left over from an earlier, successful run
+    (raw / "a.txt").write_text("x")
+    summary = run_pipeline(raw, data / "reference_po.csv", data / "invoice_history.csv", out, mock=True)
+    assert summary["documents"] == 1 and not (out / "summary.json").read_text().startswith('{"documents": 999')
+
+
+def test_real_sdk_error_carries_code_and_status():
+    errors = pytest.importorskip("google.genai.errors")  # SDK is installed in the 3.12 venv only
+    err = errors.ClientError(401, {"error": {"code": 401, "message": "bad key", "status": "UNAUTHENTICATED"}}, None)
+    assert err.code == 401 and err.status == "UNAUTHENTICATED"
