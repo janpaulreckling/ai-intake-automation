@@ -282,3 +282,28 @@ def test_dict_quantity_in_mock_json_is_rejected():
 def test_non_object_json_is_rejected(bad):
     with pytest.raises(ExtractionError):
         extractor._from_json(bad)
+
+
+def _invoice_json(unit_price_literal):
+    # Raw JSON text so the numeric literal keeps its exact spelling (1.200 vs 1.2).
+    return ('{"invoice_id": "INV-1", "vendor": "V", "po_number": null, "invoice_date": "2026-01-01",'
+            ' "currency": "USD", "line_items": [{"sku": "A", "quantity": 2,'
+            f' "unit_price": {unit_price_literal}, "line_total": 0}}],'
+            ' "subtotal": 0, "tax_amount": 0, "total": 0}')
+
+
+@pytest.mark.parametrize("literal", ["1.200", "0.125"])
+def test_dotted_json_number_literal_goes_to_review(literal):
+    with pytest.raises(ExtractionError, match="dotted amount"):
+        extract_invoice(_invoice_json(literal), mock=True)
+
+
+def test_plain_json_number_literal_is_accepted():
+    inv = extract_invoice(_invoice_json("12.5"), mock=True)
+    assert inv.line_items[0].unit_price == Decimal("12.5")
+
+
+def test_dotted_number_literal_from_llm_reply_goes_to_review(monkeypatch):
+    monkeypatch.setattr(extractor, "_call_llm", lambda p: _invoice_json("1.200"))
+    with pytest.raises(ExtractionError, match="dotted amount"):
+        extract_invoice("x", mock=False)

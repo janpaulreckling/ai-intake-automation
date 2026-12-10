@@ -50,7 +50,7 @@ instead of being guessed.
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m src.generate_data      # (re)create sample docs + PO/receipt ledger
 .venv/bin/python -m src.main --mock        # full pipeline, no API key
-.venv/bin/python -m pytest                 # 89 tests, offline
+.venv/bin/python -m pytest                 # 93 tests, offline
 .venv/bin/python -m src.build_demo         # render docs/index.html (static demo) from output/summary.json
 ```
 

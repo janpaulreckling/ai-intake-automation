@@ -71,7 +71,7 @@ def _first(d: Dict[str, Any], *keys: str) -> Any:
 # ---- mock backend: JSON (simulated OCR key/value output) ----------------------------
 def _from_json(text: str) -> Dict[str, Any]:
     try:
-        d = json.loads(text)
+        d = json.loads(text, parse_float=str)  # keep numeric literals as text so 1.200 hits the same rule as "1.200"
     except json.JSONDecodeError as exc:
         raise ExtractionError(f"invalid JSON: {exc}") from exc
     if not isinstance(d, dict):
@@ -192,7 +192,7 @@ def _from_llm(text: str) -> Dict[str, Any]:
     if start < 0 or end < start:
         raise ExtractionError("LLM reply contained no JSON object")
     try:
-        return json.loads(reply[start:end + 1])
+        return json.loads(reply[start:end + 1], parse_float=str)  # same rule as mock JSON
     except json.JSONDecodeError as exc:
         raise ExtractionError(f"LLM returned invalid JSON: {exc}") from exc
 
