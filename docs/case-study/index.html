@@ -37,6 +37,12 @@
   .note { font-size:13px; color:var(--muted); }
   .check-ok::before { content:"✓ "; color:var(--ok); font-weight:700; }
   .check-bad::before { content:"✗ "; color:var(--bad); font-weight:700; }
+  .walk-next { margin:12px 0 4px; font:inherit; font-size:13px; font-weight:600; padding:6px 14px; border-radius:8px;
+               border:1px solid var(--ink); background:var(--ink); color:#fff; cursor:pointer; }
+  .walk-next:hover { opacity:.85; }
+  html.js .walk-step.hidden, html.js .walk-result.hidden, html.js .walk-next.hidden { display:none; }
+  .case li { margin:4px 0; }
+  @media (max-width:640px) { .steps li { padding-left:52px; } th, td { padding:6px 6px; } }
 </style>
 </head>
 <body>
@@ -84,14 +90,15 @@ Subtotal: 65.00    Tax (8.0%): 5.20    Total: 70.20</div>
     </table>
     <h3>The checks</h3>
     <ul>
-      <li class="check-ok">Line totals: 100 × 0.45 = 45.00 and 200 × 0.10 = 20.00</li>
-      <li class="check-ok">Subtotal: 45.00 + 20.00 = 65.00</li>
-      <li class="check-ok">Tax: 8.0% of 65.00 = 5.20</li>
-      <li class="check-ok">Total: 65.00 + 5.20 = 70.20</li>
-      <li class="check-ok">PO-5001 exists; prices match; billed quantities do not exceed receipts</li>
-      <li class="check-ok">No duplicate of an earlier invoice</li>
+      <li class="check-ok walk-step">Line totals: 100 × 0.45 = 45.00 and 200 × 0.10 = 20.00</li>
+      <li class="check-ok walk-step">Subtotal: 45.00 + 20.00 = 65.00</li>
+      <li class="check-ok walk-step">Tax: 8.0% of 65.00 = 5.20</li>
+      <li class="check-ok walk-step">Total: 65.00 + 5.20 = 70.20</li>
+      <li class="check-ok walk-step">PO-5001 exists; prices match; billed quantities do not exceed receipts</li>
+      <li class="check-ok walk-step">No duplicate of an earlier invoice</li>
     </ul>
-    <p><span class="pill ok">AUTO-APPROVED</span> No issues, so the invoice goes straight to payment.</p>
+    <button class="walk-next" type="button">Next step</button>
+    <p class="walk-result"><span class="pill ok">AUTO-APPROVED</span> No issues, so the invoice goes straight to payment.</p>
   </div>
 
   <h2>Case 2: a price that does not match the PO (INV-3003, Globex Electronics)</h2>
@@ -107,13 +114,32 @@ Subtotal: 360.00    Tax (8.0%): 28.80    Total Due: 388.80</div>
     </table>
     <h3>The checks</h3>
     <ul>
-      <li class="check-ok">Line total, subtotal, tax and total all add up (40 × 9.00 = 360.00, tax 28.80, total 388.80)</li>
-      <li class="check-ok">PO-5003 exists; billed quantity 40 equals received quantity 40</li>
-      <li class="check-bad">Unit price is 5.88% above the PO, which is more than the 2% tolerance: <code>PRICE_VARIANCE</code></li>
+      <li class="check-ok walk-step">Line total, subtotal, tax and total all add up (40 × 9.00 = 360.00, tax 28.80, total 388.80)</li>
+      <li class="check-ok walk-step">PO-5003 exists; billed quantity 40 equals received quantity 40</li>
+      <li class="check-bad walk-step">Unit price is 5.88% above the PO, which is more than the 2% tolerance: <code>PRICE_VARIANCE</code></li>
     </ul>
-    <p><span class="pill warn">NEEDS REVIEW</span> The arithmetic is correct, so the invoice itself is fine. The price is
+    <button class="walk-next" type="button">Next step</button>
+    <p class="walk-result"><span class="pill warn">NEEDS REVIEW</span> The arithmetic is correct, so the invoice itself is fine. The price is
     not what was agreed, so a reviewer decides whether to pay the higher price, ask for a credit note, or reject it.
     The reviewer sees the exact gap, and the system does not approve it on its own.</p>
+  </div>
+
+  <h2>Case 3: no purchase order reference (INV-1005, Initech Office Supplies)</h2>
+  <div class="case">
+    <div class="raw">Vendor: Initech Office Supplies     Currency: USD      (no PO Number line)
+SKU       Description        Qty   Unit Price   Line Total
+PEN-BLU   Ballpoint pen blue 500   0.80         400.00
+Subtotal: 400.00    Tax (8.0%): 32.00    Total Due: 432.00</div>
+    <h3>The checks</h3>
+    <ul>
+      <li class="check-ok walk-step">Arithmetic: 500 × 0.80 = 400.00, tax 32.00, total 432.00</li>
+      <li class="check-bad walk-step">No PO number on the invoice, so there is nothing to match against: <code>MISSING_PO</code></li>
+      <li class="note walk-step">Price and quantity checks cannot run without a PO, so they are not applied.</li>
+    </ul>
+    <button class="walk-next" type="button">Next step</button>
+    <p class="walk-result"><span class="pill warn">NEEDS REVIEW</span> The invoice is not wrong in its arithmetic,
+    but nobody can say which order it belongs to. The reviewer asks the vendor for the PO number, or checks whether
+    the purchase was made without one.</p>
   </div>
 
   <h2>Reading the root-cause codes</h2>
@@ -142,5 +168,22 @@ Subtotal: 360.00    Tax (8.0%): 28.80    Total Due: 388.80</div>
   <p class="note">Generated from the sample documents in <code>data/raw_docs/</code> and the ledger in <code>data/reference_po.csv</code>.
   Back to the <a href="../">live demo</a>.</p>
 </main>
+<script>
+  document.documentElement.classList.add("js");
+  document.querySelectorAll(".case").forEach(function (box) {
+    var steps = box.querySelectorAll(".walk-step");
+    var result = box.querySelector(".walk-result");
+    var btn = box.querySelector(".walk-next");
+    var shown = 1;  // the first check is visible straight away
+    function render() {
+      steps.forEach(function (li, i) { li.classList.toggle("hidden", i >= shown); });
+      var done = shown >= steps.length;
+      if (result) result.classList.toggle("hidden", !done);
+      if (btn) btn.classList.toggle("hidden", done);
+    }
+    if (btn) btn.addEventListener("click", function () { shown += 1; render(); });
+    render();
+  });
+</script>
 </body>
 </html>
